@@ -40,13 +40,13 @@ namespace VisionMachine.UI.Pages
 
         private void InitializeLayout()
         {
-            BackColor = Color.FromArgb(242, 245, 248);
+            BackColor = Color.FromArgb(12, 14, 16);
 
             var title = new Label
             {
                 AutoSize = true,
                 Font = new Font("Segoe UI", 20F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(30, 41, 59),
+                ForeColor = Color.FromArgb(240, 242, 245),
                 Location = new Point(28, 22),
                 Text = "PLC Control"
             };
@@ -55,7 +55,7 @@ namespace VisionMachine.UI.Pages
             {
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F),
-                ForeColor = Color.FromArgb(100, 116, 139),
+                ForeColor = Color.FromArgb(170, 177, 184),
                 Location = new Point(31, 60),
                 Text = "Mitsubishi Q03UDV Ethernet MC Protocol"
             };
@@ -127,7 +127,7 @@ namespace VisionMachine.UI.Pages
         {
             return new Panel
             {
-                BackColor = Color.White,
+                BackColor = Color.FromArgb(28, 30, 32),
                 BorderStyle = BorderStyle.FixedSingle,
                 Location = location,
                 Size = size
@@ -140,7 +140,7 @@ namespace VisionMachine.UI.Pages
             {
                 AutoSize = true,
                 Font = new Font("Segoe UI", 12F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(30, 41, 59),
+                ForeColor = Color.FromArgb(236, 238, 242),
                 Location = location,
                 Text = text
             };
@@ -152,7 +152,7 @@ namespace VisionMachine.UI.Pages
             {
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F),
-                ForeColor = Color.FromArgb(100, 116, 139),
+                ForeColor = Color.FromArgb(170, 177, 184),
                 Location = location,
                 Text = text
             };
@@ -164,7 +164,7 @@ namespace VisionMachine.UI.Pages
             {
                 AutoSize = true,
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(30, 41, 59),
+                ForeColor = Color.FromArgb(245, 247, 250),
                 Location = location,
                 Text = text
             };
@@ -175,6 +175,8 @@ namespace VisionMachine.UI.Pages
             return new TextBox
             {
                 BorderStyle = BorderStyle.FixedSingle,
+                BackColor = Color.FromArgb(18, 20, 22),
+                ForeColor = Color.FromArgb(245, 247, 250),
                 Font = new Font("Segoe UI", 10F),
                 Location = location,
                 Size = size
@@ -183,12 +185,12 @@ namespace VisionMachine.UI.Pages
 
         private Button CreatePrimaryButton(Point location, Size size, string text)
         {
-            return CreateButton(location, size, text, Color.FromArgb(37, 99, 235), Color.White);
+            return CreateButton(location, size, text, Color.FromArgb(34, 197, 94), Color.Black);
         }
 
         private Button CreateSecondaryButton(Point location, Size size, string text)
         {
-            return CreateButton(location, size, text, Color.FromArgb(226, 232, 240), Color.FromArgb(30, 41, 59));
+            return CreateButton(location, size, text, Color.FromArgb(58, 62, 68), Color.FromArgb(233, 236, 240));
         }
 
         private Button CreateDangerButton(Point location, Size size, string text)

@@ -8,7 +8,6 @@ namespace VisionMachine.UI.Pages
     public class VisionPage : UserControl
     {
         private readonly IVisionService _visionService;
-
         private Panel visionStatusLamp;
         private Label lblVisionStatus;
         private Label lblMessage;
@@ -32,120 +31,194 @@ namespace VisionMachine.UI.Pages
 
         private void InitializeLayout()
         {
-            BackColor = Color.FromArgb(242, 245, 248);
+            BackColor = Color.FromArgb(8, 16, 24);
+            Dock = DockStyle.Fill;
 
+            var pageLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.FromArgb(8, 16, 24),
+                Padding = new Padding(14, 12, 14, 14),
+                ColumnCount = 1,
+                RowCount = 3
+            };
+            pageLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 10F));
+            pageLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 15F));
+            pageLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 75F));
+
+            var heading = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(18, 28, 37) };
             var title = new Label
             {
-                AutoSize = true,
-                Font = new Font("Segoe UI", 20F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(30, 41, 59),
-                Location = new Point(28, 22),
-                Text = "Vision Control"
+                AutoSize = false,
+                Dock = DockStyle.Left,
+                Width = 260,
+                Font = new Font("Segoe UI", 18F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(232, 240, 246),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(14, 0, 0, 0),
+                Text = "VISION CONTROL"
             };
-
             var subtitle = new Label
             {
-                AutoSize = true,
+                AutoSize = false,
+                Dock = DockStyle.Fill,
                 Font = new Font("Segoe UI", 9F),
-                ForeColor = Color.FromArgb(100, 116, 139),
-                Location = new Point(31, 60),
-                Text = "Keyence vision controller placeholder"
+                ForeColor = Color.FromArgb(139, 164, 180),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Text = "Camera controller and single inspection"
             };
+            heading.Controls.Add(subtitle);
+            heading.Controls.Add(title);
 
-            var statusCard = CreateCard(new Point(28, 96), new Size(700, 86));
+            var statusCard = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.FromArgb(18, 30, 40),
+                BorderStyle = BorderStyle.FixedSingle,
+                Padding = new Padding(14, 8, 14, 8)
+            };
             visionStatusLamp = new Panel
             {
                 BackColor = Color.FromArgb(239, 68, 68),
-                Location = new Point(18, 24),
-                Size = new Size(18, 18)
+                Dock = DockStyle.Left,
+                Width = 18
             };
-            lblVisionStatus = CreateValueLabel(new Point(48, 20), "Vision: Disconnected");
-            lblMessage = CreateMutedLabel(new Point(48, 48), "Message: Vision ready");
+            var statusText = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 0, 0, 0) };
+            lblVisionStatus = CreateValueLabel(Point.Empty, "Vision: Disconnected");
+            lblVisionStatus.Dock = DockStyle.Top;
+            lblVisionStatus.Height = 28;
+            lblMessage = CreateMutedLabel(Point.Empty, "Message: Vision ready");
+            lblMessage.Dock = DockStyle.Fill;
+            statusText.Controls.Add(lblMessage);
+            statusText.Controls.Add(lblVisionStatus);
+            statusCard.Controls.Add(statusText);
             statusCard.Controls.Add(visionStatusLamp);
-            statusCard.Controls.Add(lblVisionStatus);
-            statusCard.Controls.Add(lblMessage);
 
-            var configCard = CreateCard(new Point(28, 208), new Size(340, 190));
-            configCard.Controls.Add(CreateSectionTitle(new Point(18, 16), "Controller"));
-            configCard.Controls.Add(CreateMutedLabel(new Point(20, 58), "Controller IP"));
-            txtControllerIp = CreateTextBox(new Point(125, 54), new Size(150, 24));
+            var contentLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.FromArgb(8, 16, 24),
+                ColumnCount = 2,
+                RowCount = 1,
+                Padding = new Padding(0, 8, 0, 0)
+            };
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36F));
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 64F));
+            contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            var leftLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.FromArgb(8, 16, 24),
+                ColumnCount = 1,
+                RowCount = 2,
+                Padding = new Padding(0, 0, 8, 0)
+            };
+            leftLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 52F));
+            leftLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 48F));
+
+            var configCard = CreateCard();
+            configCard.Padding = new Padding(16);
+            var configTitle = CreateSectionTitle("CONTROLLER");
+            configTitle.Dock = DockStyle.Top;
+            configTitle.Height = 28;
+            var ipLabel = CreateMutedLabel(Point.Empty, "Controller IP");
+            ipLabel.Dock = DockStyle.Top;
+            ipLabel.Height = 24;
+            txtControllerIp = CreateTextBox();
             txtControllerIp.Text = "192.168.3.20";
-            configCard.Controls.Add(txtControllerIp);
-            configCard.Controls.Add(CreateMutedLabel(new Point(20, 92), "Program No."));
-            txtProgramNo = CreateTextBox(new Point(125, 88), new Size(80, 24));
+            txtControllerIp.Dock = DockStyle.Top;
+            txtControllerIp.Height = 28;
+            var programLabel = CreateMutedLabel(Point.Empty, "Program No.");
+            programLabel.Dock = DockStyle.Top;
+            programLabel.Height = 24;
+            txtProgramNo = CreateTextBox();
             txtProgramNo.Text = "1";
-            configCard.Controls.Add(txtProgramNo);
-
-            btnConnectVision = CreatePrimaryButton(new Point(20, 136), new Size(95, 30), "Connect");
+            txtProgramNo.Dock = DockStyle.Top;
+            txtProgramNo.Height = 28;
+            var configButtons = CreateButtonTable(3, 38);
+            btnConnectVision = CreatePrimaryButton("Connect");
             btnConnectVision.Click += btnConnectVision_Click;
-            configCard.Controls.Add(btnConnectVision);
-
-            btnDisconnectVision = CreateDangerButton(new Point(125, 136), new Size(95, 30), "Disconnect");
+            btnDisconnectVision = CreateDangerButton("Disconnect");
             btnDisconnectVision.Click += btnDisconnectVision_Click;
-            configCard.Controls.Add(btnDisconnectVision);
-
-            var btnSaveVisionConfig = CreateSecondaryButton(new Point(230, 136), new Size(90, 30), "Save");
+            var btnSaveVisionConfig = CreateSecondaryButton("Save");
             btnSaveVisionConfig.Click += btnSaveVisionConfig_Click;
-            configCard.Controls.Add(btnSaveVisionConfig);
+            AddTableButtons(configButtons, btnConnectVision, btnDisconnectVision, btnSaveVisionConfig);
+            configCard.Controls.Add(configButtons);
+            configCard.Controls.Add(txtProgramNo);
+            configCard.Controls.Add(programLabel);
+            configCard.Controls.Add(txtControllerIp);
+            configCard.Controls.Add(ipLabel);
+            configCard.Controls.Add(configTitle);
 
-            var inspectCard = CreateCard(new Point(392, 208), new Size(336, 190));
-            inspectCard.Controls.Add(CreateSectionTitle(new Point(18, 16), "Inspection Test"));
-            inspectCard.Controls.Add(CreateMutedLabel(new Point(20, 58), "Trigger a single grab/inspection cycle."));
-
-            btnGrab = CreateSecondaryButton(new Point(20, 94), new Size(100, 32), "Grab Test");
+            var inspectCard = CreateCard();
+            inspectCard.Padding = new Padding(16);
+            var inspectTitle = CreateSectionTitle("INSPECTION TEST");
+            inspectTitle.Dock = DockStyle.Top;
+            inspectTitle.Height = 28;
+            var inspectHint = CreateMutedLabel(Point.Empty, "Run one grab or inspection cycle.");
+            inspectHint.Dock = DockStyle.Top;
+            inspectHint.Height = 30;
+            var inspectButtons = CreateButtonTable(3, 42);
+            btnGrab = CreateSecondaryButton("Grab Test");
             btnGrab.Click += btnGrab_Click;
-            inspectCard.Controls.Add(btnGrab);
-
-            btnInspect = CreatePrimaryButton(new Point(130, 94), new Size(90, 32), "Inspect");
+            btnInspect = CreatePrimaryButton("Inspect");
             btnInspect.Click += btnInspect_Click;
-            inspectCard.Controls.Add(btnInspect);
-
-            var btnResetResult = CreateSecondaryButton(new Point(230, 94), new Size(86, 32), "Reset");
+            var btnResetResult = CreateSecondaryButton("Reset");
             btnResetResult.Click += btnResetResult_Click;
-            inspectCard.Controls.Add(btnResetResult);
-
-            lblGrabResult = CreateValueLabel(new Point(20, 148), "Result: -");
+            AddTableButtons(inspectButtons, btnGrab, btnInspect, btnResetResult);
+            lblGrabResult = CreateValueLabel(Point.Empty, "Result: -");
+            lblGrabResult.Dock = DockStyle.Fill;
+            lblGrabResult.TextAlign = ContentAlignment.MiddleCenter;
             inspectCard.Controls.Add(lblGrabResult);
+            inspectCard.Controls.Add(inspectButtons);
+            inspectCard.Controls.Add(inspectHint);
+            inspectCard.Controls.Add(inspectTitle);
 
-            var imageCard = CreateCard(new Point(28, 424), new Size(700, 220));
-            imageCard.Controls.Add(CreateSectionTitle(new Point(18, 14), "Camera Image"));
+            leftLayout.Controls.Add(configCard, 0, 0);
+            leftLayout.Controls.Add(inspectCard, 0, 1);
+
+            var imageCard = CreateCard();
+            imageCard.Padding = new Padding(14);
+            var imageTitle = CreateSectionTitle("CAMERA IMAGE");
+            imageTitle.Dock = DockStyle.Top;
+            imageTitle.Height = 30;
             pictureImage = new PictureBox
             {
                 BackColor = Color.FromArgb(15, 23, 42),
                 BorderStyle = BorderStyle.FixedSingle,
-                Location = new Point(20, 48),
-                Size = new Size(660, 150),
+                Dock = DockStyle.Fill,
                 SizeMode = PictureBoxSizeMode.Zoom
             };
             imageCard.Controls.Add(pictureImage);
+            imageCard.Controls.Add(imageTitle);
 
-            Controls.Add(title);
-            Controls.Add(subtitle);
-            Controls.Add(statusCard);
-            Controls.Add(configCard);
-            Controls.Add(inspectCard);
-            Controls.Add(imageCard);
+            contentLayout.Controls.Add(leftLayout, 0, 0);
+            contentLayout.Controls.Add(imageCard, 1, 0);
+            pageLayout.Controls.Add(heading, 0, 0);
+            pageLayout.Controls.Add(statusCard, 0, 1);
+            pageLayout.Controls.Add(contentLayout, 0, 2);
+            Controls.Add(pageLayout);
         }
 
-        private Panel CreateCard(Point location, Size size)
+        private Panel CreateCard()
         {
             return new Panel
             {
-                BackColor = Color.White,
-                BorderStyle = BorderStyle.FixedSingle,
-                Location = location,
-                Size = size
+                Dock = DockStyle.Fill,
+                BackColor = Color.FromArgb(18, 28, 37),
+                BorderStyle = BorderStyle.FixedSingle
             };
         }
 
-        private Label CreateSectionTitle(Point location, string text)
+        private Label CreateSectionTitle(string text)
         {
             return new Label
             {
-                AutoSize = true,
-                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(30, 41, 59),
-                Location = location,
+                AutoSize = false,
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(220, 232, 240),
+                TextAlign = ContentAlignment.MiddleLeft,
                 Text = text
             };
         }
@@ -156,7 +229,7 @@ namespace VisionMachine.UI.Pages
             {
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F),
-                ForeColor = Color.FromArgb(100, 116, 139),
+                ForeColor = Color.FromArgb(139, 164, 180),
                 Location = location,
                 Text = text
             };
@@ -168,51 +241,78 @@ namespace VisionMachine.UI.Pages
             {
                 AutoSize = true,
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(30, 41, 59),
+                ForeColor = Color.FromArgb(230, 238, 244),
                 Location = location,
                 Text = text
             };
         }
 
-        private TextBox CreateTextBox(Point location, Size size)
+        private TextBox CreateTextBox()
         {
             return new TextBox
             {
                 BorderStyle = BorderStyle.FixedSingle,
-                Font = new Font("Segoe UI", 10F),
-                Location = location,
-                Size = size
+                BackColor = Color.FromArgb(7, 15, 22),
+                ForeColor = Color.FromArgb(230, 238, 244),
+                Font = new Font("Segoe UI", 10F)
             };
         }
 
-        private Button CreatePrimaryButton(Point location, Size size, string text)
+        private TableLayoutPanel CreateButtonTable(int columns, int height)
         {
-            return CreateButton(location, size, text, Color.FromArgb(37, 99, 235), Color.White);
+            var table = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                Height = height,
+                ColumnCount = columns,
+                RowCount = 1,
+                Padding = new Padding(0, 4, 0, 4)
+            };
+            for (int index = 0; index < columns; index++)
+            {
+                table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F / columns));
+            }
+            return table;
         }
 
-        private Button CreateSecondaryButton(Point location, Size size, string text)
+        private void AddTableButtons(TableLayoutPanel table, params Button[] buttons)
         {
-            return CreateButton(location, size, text, Color.FromArgb(226, 232, 240), Color.FromArgb(30, 41, 59));
+            for (int index = 0; index < buttons.Length; index++)
+            {
+                buttons[index].Dock = DockStyle.Fill;
+                table.Controls.Add(buttons[index], index, 0);
+            }
         }
 
-        private Button CreateDangerButton(Point location, Size size, string text)
+        private Button CreatePrimaryButton(string text)
         {
-            return CreateButton(location, size, text, Color.FromArgb(220, 38, 38), Color.White);
+            return CreateButton(text, Color.FromArgb(35, 166, 106), Color.White);
         }
 
-        private Button CreateButton(Point location, Size size, string text, Color backColor, Color foreColor)
+        private Button CreateSecondaryButton(string text)
         {
-            return new Button
+            return CreateButton(text, Color.FromArgb(39, 57, 70), Color.FromArgb(220, 232, 240));
+        }
+
+        private Button CreateDangerButton(string text)
+        {
+            return CreateButton(text, Color.FromArgb(190, 61, 61), Color.White);
+        }
+
+        private Button CreateButton(string text, Color backColor, Color foreColor)
+        {
+            var button = new Button
             {
                 BackColor = backColor,
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = foreColor,
-                Location = location,
-                Size = size,
                 Text = text,
-                UseVisualStyleBackColor = false
+                UseVisualStyleBackColor = false,
+                Margin = new Padding(3, 0, 3, 0)
             };
+            button.FlatAppearance.BorderSize = 0;
+            return button;
         }
 
         private void UpdateStatus(string message)
@@ -220,7 +320,7 @@ namespace VisionMachine.UI.Pages
             if (_visionService == null)
             {
                 lblVisionStatus.Text = "Vision: Not configured";
-                lblVisionStatus.ForeColor = Color.FromArgb(220, 38, 38);
+                lblVisionStatus.ForeColor = Color.FromArgb(239, 88, 88);
                 visionStatusLamp.BackColor = Color.FromArgb(239, 68, 68);
                 lblMessage.Text = "Message: " + message;
                 return;
@@ -228,10 +328,9 @@ namespace VisionMachine.UI.Pages
 
             var status = _visionService.GetStatus();
             bool connected = status == HVisionMachine.Domain.Enums.ConnectionStatus.Connected;
-
             lblVisionStatus.Text = "Vision: " + status;
-            lblVisionStatus.ForeColor = connected ? Color.FromArgb(22, 163, 74) : Color.FromArgb(220, 38, 38);
-            visionStatusLamp.BackColor = connected ? Color.FromArgb(22, 163, 74) : Color.FromArgb(239, 68, 68);
+            lblVisionStatus.ForeColor = connected ? Color.FromArgb(73, 220, 139) : Color.FromArgb(239, 88, 88);
+            visionStatusLamp.BackColor = connected ? Color.FromArgb(65, 205, 125) : Color.FromArgb(239, 68, 68);
             lblMessage.Text = "Message: " + message;
         }
 
@@ -245,7 +344,6 @@ namespace VisionMachine.UI.Pages
 
             btnConnectVision.Enabled = false;
             btnDisconnectVision.Enabled = false;
-
             try
             {
                 bool result = await _visionService.ConnectAsync();
@@ -279,21 +377,13 @@ namespace VisionMachine.UI.Pages
             }
 
             btnGrab.Enabled = false;
-
             try
             {
                 Bitmap image = await _visionService.GrabImageAsync();
                 bool result = image != null;
-
-                if (pictureImage.Image != null)
-                {
-                    pictureImage.Image.Dispose();
-                }
-
-                pictureImage.Image = image;
-
+                ReplaceImage(image);
                 lblGrabResult.Text = result ? "Result: OK" : "Result: NG";
-                lblGrabResult.ForeColor = result ? Color.FromArgb(22, 163, 74) : Color.FromArgb(220, 38, 38);
+                lblGrabResult.ForeColor = result ? Color.FromArgb(73, 220, 139) : Color.FromArgb(239, 88, 88);
                 UpdateStatus(result ? "Grab completed" : "Grab failed");
             }
             finally
@@ -312,23 +402,14 @@ namespace VisionMachine.UI.Pages
 
             btnGrab.Enabled = false;
             btnInspect.Enabled = false;
-
             try
             {
                 var result = await _visionService.InspectOnceAsync();
-
-                if (pictureImage.Image != null)
-                {
-                    pictureImage.Image.Dispose();
-                }
-
-                pictureImage.Image = result.Image == null ? null : new Bitmap(result.Image);
-
+                ReplaceImage(result.Image);
                 lblGrabResult.Text = result.IsOk ? "Result: OK" : "Result: NG";
-                lblGrabResult.ForeColor = result.IsOk ? Color.FromArgb(22, 163, 74) : Color.FromArgb(220, 38, 38);
+                lblGrabResult.ForeColor = result.IsOk ? Color.FromArgb(73, 220, 139) : Color.FromArgb(239, 88, 88);
                 UpdateStatus(result.Message);
                 InspectionUpdated?.Invoke(result.Image, result.IsOk, result.Message);
-
                 if (result.Image != null)
                 {
                     result.Image.Dispose();
@@ -341,10 +422,19 @@ namespace VisionMachine.UI.Pages
             }
         }
 
+        private void ReplaceImage(Bitmap image)
+        {
+            if (pictureImage.Image != null)
+            {
+                pictureImage.Image.Dispose();
+            }
+            pictureImage.Image = image == null ? null : new Bitmap(image);
+        }
+
         private void btnResetResult_Click(object sender, EventArgs e)
         {
             lblGrabResult.Text = "Result: -";
-            lblGrabResult.ForeColor = Color.FromArgb(30, 41, 59);
+            lblGrabResult.ForeColor = Color.FromArgb(230, 238, 244);
             UpdateStatus("Vision ready");
         }
 

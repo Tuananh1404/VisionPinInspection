@@ -52,7 +52,9 @@
     <Compile Include="Models\MachineStatus.cs" />
     <Compile Include="Models\PlcAddressConfig.cs" />
     <Compile Include="Models\PlcConfig.cs" />
+    <Compile Include="Models\RobotConfig.cs" />
     <Compile Include="Models\RobotAdress.cs" />
+    <Compile Include="Models\SystemConfig.cs" />
     <Compile Include="Models\VisionConfig.cs" />
     <Compile Include="Models\VisionResult.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
