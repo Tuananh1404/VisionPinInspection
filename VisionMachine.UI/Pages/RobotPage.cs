@@ -256,7 +256,7 @@ namespace VisionMachine.UI.Pages
 
         private Button CreatePrimaryButton(Point location, Size size, string text)
         {
-            return CreateButton(location, size, text, Color.FromArgb(34, 197, 94), Color.Black);
+            return CreateButton(location, size, text, Color.FromArgb(35, 139, 88), Color.White);
         }
 
         private Button CreateSecondaryButton(Point location, Size size, string text)

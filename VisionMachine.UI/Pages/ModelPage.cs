@@ -39,7 +39,7 @@ namespace VisionMachine.UI.Pages
             var statusCard = CreateCard(new Point(28, 96), new Size(760, 86));
             var statusLamp = new Panel
             {
-                BackColor = Color.FromArgb(34, 197, 94),
+                BackColor = Color.FromArgb(35, 139, 88),
                 Location = new Point(18, 24),
                 Size = new Size(18, 18)
             };
@@ -180,7 +180,7 @@ namespace VisionMachine.UI.Pages
 
         private Button CreatePrimaryButton(Point location, Size size, string text)
         {
-            return CreateButton(location, size, text, Color.FromArgb(34, 197, 94), Color.Black);
+            return CreateButton(location, size, text, Color.FromArgb(35, 139, 88), Color.White);
         }
 
         private Button CreateSecondaryButton(Point location, Size size, string text)

@@ -65,7 +65,7 @@ namespace VisionMachine.UI
             var services = new ServiceCollection();
 
             services.AddSingleton<IConfiguration>(configuration);
-            services.AddSingleton<IPlcClient, MitsubishiMcProtocolClient>();
+            services.AddSingleton<IPlcClient, MxComponentPlcClient>();
             services.AddSingleton<IMachineService, MachineService>();
             services.AddSingleton<IAutoRunService, AutoRunService>();
             services.AddSingleton(new JsonAppSettingsService(appSettingsPath));

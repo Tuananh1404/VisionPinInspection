@@ -267,7 +267,7 @@ namespace VisionMachine.UI.Pages
 
         private Button CreatePrimaryButton(Point location, Size size, string text)
         {
-            return CreateButton(location, size, text, Color.FromArgb(34, 197, 94), Color.Black);
+            return CreateButton(location, size, text, Color.FromArgb(35, 139, 88), Color.White);
         }
 
         private Button CreateSecondaryButton(Point location, Size size, string text)
@@ -415,7 +415,20 @@ namespace VisionMachine.UI.Pages
                 settings.Plc = new PlcConfig
                 {
                     IpAddress = "192.168.3.100",
-                    Port = 2010
+                    Port = 2010,
+                    CpuType = 209,
+                    UnitType = 45,
+                    ProtocolType = 5,
+                    PacketType = 3,
+                    LocalPort = 0,
+                    NetworkNumber = 0,
+                    StationNumber = 255,
+                    SourceNetworkNumber = 0,
+                    SourceStationNumber = 0,
+                    IoNumber = 1023,
+                    DestinationIoNumber = 0,
+                    UnitNumber = 0,
+                    TimeoutMilliseconds = 3000
                 };
             }
 

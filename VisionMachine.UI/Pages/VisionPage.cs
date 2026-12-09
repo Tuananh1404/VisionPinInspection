@@ -19,6 +19,12 @@ namespace VisionMachine.UI.Pages
         private Button btnDisconnectVision;
         private Button btnGrab;
         private Button btnInspect;
+        private CheckBox chkShowGrid;
+        private NumericUpDown numGridColumns;
+        private NumericUpDown numGridRows;
+        private NumericUpDown numSpecX;
+        private NumericUpDown numSpecY;
+        private NumericUpDown numSpecTolerance;
 
         public event Action<Bitmap, bool, string> InspectionUpdated;
 
@@ -190,7 +196,68 @@ namespace VisionMachine.UI.Pages
                 Dock = DockStyle.Fill,
                 SizeMode = PictureBoxSizeMode.Zoom
             };
+            pictureImage.Paint += pictureImage_Paint;
+
+            var imageTools = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 48,
+                AutoScroll = true,
+                BackColor = Color.FromArgb(12, 25, 31),
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                Padding = new Padding(8, 7, 8, 5)
+            };
+
+            chkShowGrid = new CheckBox
+            {
+                AutoSize = true,
+                Checked = true,
+                ForeColor = Color.FromArgb(181, 222, 194),
+                Text = "Grid",
+                Margin = new Padding(0, 4, 10, 0)
+            };
+            chkShowGrid.CheckedChanged += (_, __) => pictureImage.Invalidate();
+
+            imageTools.Controls.Add(chkShowGrid);
+            imageTools.Controls.Add(CreateToolLabel("Columns"));
+            numGridColumns = CreateNumericInput(1, 20, 4, 42);
+            imageTools.Controls.Add(numGridColumns);
+            imageTools.Controls.Add(CreateToolLabel("Rows"));
+            numGridRows = CreateNumericInput(1, 20, 4, 42);
+            imageTools.Controls.Add(numGridRows);
+            imageTools.Controls.Add(CreateToolLabel("Spec X"));
+            numSpecX = CreateNumericInput(-1000, 1000, 0, 52);
+            imageTools.Controls.Add(numSpecX);
+            imageTools.Controls.Add(CreateToolLabel("Spec Y"));
+            numSpecY = CreateNumericInput(-1000, 1000, 0, 52);
+            imageTools.Controls.Add(numSpecY);
+            imageTools.Controls.Add(CreateToolLabel("Tol.%"));
+            numSpecTolerance = CreateNumericInput(1, 50, 5, 48);
+            imageTools.Controls.Add(numSpecTolerance);
+
+            var btnApplySpec = CreatePrimaryButton("Apply");
+            btnApplySpec.Size = new Size(62, 28);
+            btnApplySpec.Margin = new Padding(8, 0, 0, 0);
+            btnApplySpec.Click += (_, __) =>
+            {
+                lblMessage.Text = string.Format(
+                    "Message: Alignment spec applied (X {0}, Y {1}, Tol {2}%)",
+                    numSpecX.Value,
+                    numSpecY.Value,
+                    numSpecTolerance.Value);
+                pictureImage.Invalidate();
+            };
+            imageTools.Controls.Add(btnApplySpec);
+
+            numGridColumns.ValueChanged += (_, __) => pictureImage.Invalidate();
+            numGridRows.ValueChanged += (_, __) => pictureImage.Invalidate();
+            numSpecX.ValueChanged += (_, __) => pictureImage.Invalidate();
+            numSpecY.ValueChanged += (_, __) => pictureImage.Invalidate();
+            numSpecTolerance.ValueChanged += (_, __) => pictureImage.Invalidate();
+
             imageCard.Controls.Add(pictureImage);
+            imageCard.Controls.Add(imageTools);
             imageCard.Controls.Add(imageTitle);
 
             contentLayout.Controls.Add(leftLayout, 0, 0);
@@ -258,6 +325,35 @@ namespace VisionMachine.UI.Pages
             };
         }
 
+        private Label CreateToolLabel(string text)
+        {
+            return new Label
+            {
+                AutoSize = true,
+                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(157, 184, 191),
+                Margin = new Padding(4, 6, 2, 0),
+                Text = text
+            };
+        }
+
+        private NumericUpDown CreateNumericInput(int minimum, int maximum, int value, int width)
+        {
+            var input = new NumericUpDown
+            {
+                BackColor = Color.FromArgb(7, 15, 22),
+                BorderStyle = BorderStyle.FixedSingle,
+                DecimalPlaces = 0,
+                ForeColor = Color.FromArgb(230, 238, 244),
+                Maximum = maximum,
+                Minimum = minimum,
+                Size = new Size(width, 26),
+                Value = value,
+                Margin = new Padding(0, 1, 4, 0)
+            };
+            return input;
+        }
+
         private TableLayoutPanel CreateButtonTable(int columns, int height)
         {
             var table = new TableLayoutPanel
@@ -286,7 +382,7 @@ namespace VisionMachine.UI.Pages
 
         private Button CreatePrimaryButton(string text)
         {
-            return CreateButton(text, Color.FromArgb(35, 166, 106), Color.White);
+            return CreateButton(text, Color.FromArgb(35, 139, 88), Color.White);
         }
 
         private Button CreateSecondaryButton(string text)
@@ -329,8 +425,8 @@ namespace VisionMachine.UI.Pages
             var status = _visionService.GetStatus();
             bool connected = status == HVisionMachine.Domain.Enums.ConnectionStatus.Connected;
             lblVisionStatus.Text = "Vision: " + status;
-            lblVisionStatus.ForeColor = connected ? Color.FromArgb(73, 220, 139) : Color.FromArgb(239, 88, 88);
-            visionStatusLamp.BackColor = connected ? Color.FromArgb(65, 205, 125) : Color.FromArgb(239, 68, 68);
+            lblVisionStatus.ForeColor = connected ? Color.FromArgb(139, 200, 160) : Color.FromArgb(239, 88, 88);
+            visionStatusLamp.BackColor = connected ? Color.FromArgb(35, 139, 88) : Color.FromArgb(239, 68, 68);
             lblMessage.Text = "Message: " + message;
         }
 
@@ -383,7 +479,7 @@ namespace VisionMachine.UI.Pages
                 bool result = image != null;
                 ReplaceImage(image);
                 lblGrabResult.Text = result ? "Result: OK" : "Result: NG";
-                lblGrabResult.ForeColor = result ? Color.FromArgb(73, 220, 139) : Color.FromArgb(239, 88, 88);
+                lblGrabResult.ForeColor = result ? Color.FromArgb(139, 200, 160) : Color.FromArgb(239, 88, 88);
                 UpdateStatus(result ? "Grab completed" : "Grab failed");
             }
             finally
@@ -407,7 +503,7 @@ namespace VisionMachine.UI.Pages
                 var result = await _visionService.InspectOnceAsync();
                 ReplaceImage(result.Image);
                 lblGrabResult.Text = result.IsOk ? "Result: OK" : "Result: NG";
-                lblGrabResult.ForeColor = result.IsOk ? Color.FromArgb(73, 220, 139) : Color.FromArgb(239, 88, 88);
+                lblGrabResult.ForeColor = result.IsOk ? Color.FromArgb(139, 200, 160) : Color.FromArgb(239, 88, 88);
                 UpdateStatus(result.Message);
                 InspectionUpdated?.Invoke(result.Image, result.IsOk, result.Message);
                 if (result.Image != null)
@@ -429,6 +525,78 @@ namespace VisionMachine.UI.Pages
                 pictureImage.Image.Dispose();
             }
             pictureImage.Image = image == null ? null : new Bitmap(image);
+            pictureImage.Invalidate();
+        }
+
+        private void pictureImage_Paint(object sender, PaintEventArgs e)
+        {
+            if (chkShowGrid == null || !chkShowGrid.Checked || numGridColumns == null || numGridRows == null)
+            {
+                return;
+            }
+
+            var columns = (int)numGridColumns.Value;
+            var rows = (int)numGridRows.Value;
+            if (columns < 1 || rows < 1)
+            {
+                return;
+            }
+
+            var imageBounds = GetDisplayedImageBounds();
+            var offsetX = numSpecX == null ? 0 : (int)numSpecX.Value;
+            var offsetY = numSpecY == null ? 0 : (int)numSpecY.Value;
+            var tolerance = numSpecTolerance == null ? 5 : (int)numSpecTolerance.Value;
+
+            using (var gridPen = new Pen(Color.FromArgb(150, 90, 190, 125), 1F))
+            using (var centerPen = new Pen(Color.FromArgb(220, 180, 230, 195), 2F))
+            using (var tolerancePen = new Pen(Color.FromArgb(180, 120, 220, 150), 1F))
+            {
+                for (int column = 1; column < columns; column++)
+                {
+                    var x = imageBounds.Left + imageBounds.Width * column / columns + offsetX;
+                    e.Graphics.DrawLine(gridPen, x, imageBounds.Top, x, imageBounds.Bottom);
+                }
+
+                for (int row = 1; row < rows; row++)
+                {
+                    var y = imageBounds.Top + imageBounds.Height * row / rows + offsetY;
+                    e.Graphics.DrawLine(gridPen, imageBounds.Left, y, imageBounds.Right, y);
+                }
+
+                var centerX = imageBounds.Left + imageBounds.Width / 2 + offsetX;
+                var centerY = imageBounds.Top + imageBounds.Height / 2 + offsetY;
+                e.Graphics.DrawLine(centerPen, centerX - 18, centerY, centerX + 18, centerY);
+                e.Graphics.DrawLine(centerPen, centerX, centerY - 18, centerX, centerY + 18);
+
+                var toleranceWidth = Math.Max(12, imageBounds.Width * tolerance / 100);
+                var toleranceHeight = Math.Max(12, imageBounds.Height * tolerance / 100);
+                e.Graphics.DrawRectangle(
+                    tolerancePen,
+                    centerX - toleranceWidth / 2,
+                    centerY - toleranceHeight / 2,
+                    toleranceWidth,
+                    toleranceHeight);
+            }
+        }
+
+        private Rectangle GetDisplayedImageBounds()
+        {
+            if (pictureImage.Image == null || pictureImage.Image.Width == 0 || pictureImage.Image.Height == 0)
+            {
+                return pictureImage.ClientRectangle;
+            }
+
+            var clientBounds = pictureImage.ClientRectangle;
+            var imageRatio = (double)pictureImage.Image.Width / pictureImage.Image.Height;
+            var clientRatio = (double)clientBounds.Width / Math.Max(1, clientBounds.Height);
+            if (imageRatio > clientRatio)
+            {
+                var height = (int)(clientBounds.Width / imageRatio);
+                return new Rectangle(0, (clientBounds.Height - height) / 2, clientBounds.Width, height);
+            }
+
+            var width = (int)(clientBounds.Height * imageRatio);
+            return new Rectangle((clientBounds.Width - width) / 2, 0, width, clientBounds.Height);
         }
 
         private void btnResetResult_Click(object sender, EventArgs e)

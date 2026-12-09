@@ -13,6 +13,7 @@ namespace HVisionMachine.Infrastructure.Plc
     {
         public ConnectionStatus Status { get; private set; }
         private readonly Dictionary<string, bool> _bits = new Dictionary<string, bool>();
+        private readonly Dictionary<string, short> _words = new Dictionary<string, short>();
         public bool Connect(PlcConfig plcConfig)
         {
             Status = ConnectionStatus.Connected;
@@ -40,6 +41,18 @@ namespace HVisionMachine.Infrastructure.Plc
         public Task  WriteBitAsync(string address, bool value)
         {
             _bits[address] = value;
+            return Task.CompletedTask;
+        }
+
+        public Task<short> ReadWordAsync(string address)
+        {
+            short value;
+            return Task.FromResult(_words.TryGetValue(address, out value) ? value : (short)0);
+        }
+
+        public Task WriteWordAsync(string address, short value)
+        {
+            _words[address] = value;
             return Task.CompletedTask;
         }
     }

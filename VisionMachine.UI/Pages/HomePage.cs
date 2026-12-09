@@ -57,6 +57,29 @@ namespace VisionMachine.UI.Pages
                 FlowDirection = FlowDirection.LeftToRight
             };
 
+            var tabMain = CreateTabButton("▤  Main", true);
+            var tabWork = CreateTabButton("▦  Work", false);
+            var tabModel = CreateTabButton("◇  Model", false);
+            var tabGmes = CreateTabButton("◎  GMES", false);
+            var tabConfig = CreateTabButton("⚙  Config", false);
+            var tabCallRobot = CreateTabButton("↗  Call Robot", false);
+            var tabLight = CreateTabButton("☼  Light", false);
+            var tabLog = CreateTabButton("≡  Log", false);
+            var tabClear = CreateTabButton("×  Clear", false);
+
+            midBar.Controls.AddRange(new Control[]
+            {
+                tabMain,
+                tabWork,
+                tabModel,
+                tabGmes,
+                tabConfig,
+                tabCallRobot,
+                tabLight,
+                tabLog,
+                tabClear
+            });
+
             var workArea = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
@@ -73,9 +96,9 @@ namespace VisionMachine.UI.Pages
             var imageArea = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = Color.FromArgb(48, 49, 50),
+                BackColor = Color.FromArgb(55, 56, 57),
                 BorderStyle = BorderStyle.FixedSingle,
-                Padding = new Padding(8)
+                Padding = new Padding(6)
             };
 
             var grid = new TableLayoutPanel
@@ -134,13 +157,13 @@ namespace VisionMachine.UI.Pages
                 {
                     AutoSize = false,
                     Font = new Font("Segoe UI", 21F, FontStyle.Bold),
-                    ForeColor = Color.FromArgb(162, 222, 83),
+                    ForeColor = i % 2 == 0 ? Color.FromArgb(162, 222, 83) : Color.FromArgb(232, 104, 93),
                     BackColor = Color.FromArgb(73, 74, 75),
                     Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
                     Location = new Point(0, 0),
                     Size = new Size(72, 66),
                     TextAlign = ContentAlignment.MiddleCenter,
-                    Text = string.Empty
+                    Text = i % 2 == 0 ? "OK" : "NG"
                 };
 
                 imagePanel.Controls.Add(cameraTitle);
@@ -152,11 +175,6 @@ namespace VisionMachine.UI.Pages
                 cell.Controls.Add(imagePanel);
                 grid.Controls.Add(cell, i % 2, i / 2);
                 imageCells.Add(cell);
-
-                if (i == 0)
-                {
-                    pictureImage = imagePanel;
-                }
             }
 
             imageArea.Controls.Add(grid);
@@ -188,13 +206,13 @@ namespace VisionMachine.UI.Pages
             lblResult = new Label
             {
                 AutoSize = false,
-                BackColor = Color.FromArgb(47, 181, 84),
+                BackColor = Color.FromArgb(174, 82, 75),
                 BorderStyle = BorderStyle.FixedSingle,
                 Font = new Font("Segoe UI", 27F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(250, 250, 248),
                 Location = new Point(12, 34),
                 Size = new Size(180, 74),
-                Text = string.Empty,
+                Text = "NG",
                 TextAlign = ContentAlignment.MiddleCenter
             };
 
@@ -410,6 +428,15 @@ namespace VisionMachine.UI.Pages
             outerFrame.Controls.Add(machinePanel);
             Controls.Add(outerFrame);
 
+            pictureImage = new PictureBox
+            {
+                BackColor = Color.FromArgb(18, 34, 48),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                Dock = DockStyle.Fill
+            };
+
+            imageCells[0].Controls.Clear();
+            imageCells[0].Controls.Add(pictureImage);
             SetAutoState(false, "Waiting for inspection");
         }
 
@@ -563,7 +590,7 @@ namespace VisionMachine.UI.Pages
             if (lblResult != null)
             {
                 lblResult.Text = isOk ? "OK" : "NG";
-                lblResult.BackColor = isOk ? Color.FromArgb(47, 181, 84) : Color.FromArgb(220, 68, 68);
+                lblResult.BackColor = isOk ? Color.FromArgb(47, 181, 84) : Color.FromArgb(224, 46, 46);
             }
 
             if (lblMessage != null)

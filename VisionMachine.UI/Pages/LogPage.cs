@@ -62,7 +62,7 @@ namespace VisionMachine.UI.Pages
             refreshButton.Click += (_, __) => LoadLogRows();
             filterPanel.Controls.Add(refreshButton);
 
-            var exportButton = CreateButton("EXPORT CSV", new Point(510, 12), new Size(120, 30), Color.FromArgb(34, 197, 94), Color.Black);
+            var exportButton = CreateButton("EXPORT CSV", new Point(510, 12), new Size(120, 30), Color.FromArgb(35, 139, 88), Color.White);
             exportButton.Click += OnExportClick;
             filterPanel.Controls.Add(exportButton);
 
@@ -74,7 +74,7 @@ namespace VisionMachine.UI.Pages
             _totalValue = CreateSummaryCard("TOTAL", "0", new Point(28, 166), Color.FromArgb(220, 224, 228));
             _okValue = CreateSummaryCard("OK", "0", new Point(178, 166), Color.FromArgb(116, 221, 126));
             _ngValue = CreateSummaryCard("NG", "0", new Point(328, 166), Color.FromArgb(248, 113, 113));
-            _yieldValue = CreateSummaryCard("YIELD", "0.0%", new Point(478, 166), Color.FromArgb(174, 220, 64));
+            _yieldValue = CreateSummaryCard("YIELD", "0.0%", new Point(478, 166), Color.FromArgb(35, 139, 88));
 
             _logGrid = new DataGridView
             {
@@ -194,7 +194,7 @@ namespace VisionMachine.UI.Pages
                 }
 
                 var index = _logGrid.Rows.Add(row);
-                _logGrid.Rows[index].Cells[3].Style.ForeColor = row[3] == "OK" ? Color.FromArgb(116, 221, 126) : row[3] == "NG" ? Color.FromArgb(248, 113, 113) : Color.FromArgb(174, 220, 64);
+                _logGrid.Rows[index].Cells[3].Style.ForeColor = row[3] == "OK" ? Color.FromArgb(139, 200, 160) : row[3] == "NG" ? Color.FromArgb(248, 113, 113) : Color.FromArgb(139, 200, 160);
             }
 
             UpdateSummary();
