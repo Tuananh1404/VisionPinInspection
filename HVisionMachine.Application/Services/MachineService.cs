@@ -62,7 +62,16 @@ namespace HVisionMachine.Application.Services
         public async Task WriteBitAsync(string address, bool value)
         {
            await _plcClient.WriteBitAsync(address, value);
-            
+        }
+
+        public async Task<short> ReadWordAsync(string address)
+        {
+            return await _plcClient.ReadWordAsync(address);
+        }
+
+        public async Task WriteWordAsync(string address, short value)
+        {
+            await _plcClient.WriteWordAsync(address, value);
         }
     }
 }

@@ -185,7 +185,7 @@ namespace VisionMachine.UI.Pages
 
         private Button CreatePrimaryButton(Point location, Size size, string text)
         {
-            return CreateButton(location, size, text, Color.FromArgb(34, 197, 94), Color.Black);
+            return CreateButton(location, size, text, Color.FromArgb(35, 139, 88), Color.White);
         }
 
         private Button CreateSecondaryButton(Point location, Size size, string text)
@@ -228,11 +228,11 @@ namespace VisionMachine.UI.Pages
                 return null;
             }
 
-            return new PlcConfig
-            {
-                IpAddress = txtPlcIp.Text.Trim(),
-                Port = port
-            };
+            var settings = _settingsService.Load();
+            var config = settings.Plc ?? new PlcConfig();
+            config.IpAddress = txtPlcIp.Text.Trim();
+            config.Port = port;
+            return config;
         }
 
         private void UpdateStatusToUI()
@@ -285,7 +285,9 @@ namespace VisionMachine.UI.Pages
                 return;
             }
 
-            _settingsService.Save(new AppSettings { Plc = config });
+            var settings = _settingsService.Load();
+            settings.Plc = config;
+            _settingsService.Save(settings);
             MessageBox.Show("PLC config saved.");
         }
 
