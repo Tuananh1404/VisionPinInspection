@@ -12,7 +12,9 @@ namespace HVisionMachine.Application.Services
     /// <summary>
     /// Vong Auto doc PLC moi 100 ms:
     /// - TriggerCapture len 1: bat Ack, kiem tra, ghi Result (1 OK / 2 NG), bat Complete.
-    ///   TriggerCapture ve 0: tat Ack va Complete de san sang cho lan sau.
+    ///   Thu tu: PC bat Ack -> (PLC tat trigger ngay, PC tat Ack) -> kiem tra, ghi Result
+    ///   -> cho PLC Confirm (PlcConfirm, D2401.1) ON -> PC bat Complete -> PLC tat Confirm -> PC tat Complete.
+    ///   (Khong cau hinh PlcConfirm thi bat Complete ngay sau Result, tat khi trigger ve 0.)
     /// - LoadModel len 1: doc ModelNumber (word) lam so program Keyence, doi program,
     ///   thanh cong thi bat LoadModelComplete. LoadModel ve 0: tat LoadModelComplete.
     /// </summary>
@@ -21,6 +23,7 @@ namespace HVisionMachine.Application.Services
         private const string LogSource = "AUTO";
         private const int PollIntervalMs = 100;
         private const int ErrorRetryMs = 500;
+        private const int ConfirmPollMs = 10;
 
         private readonly IPlcGateway _plc;
         private readonly IVisionService _visionService;
@@ -28,6 +31,8 @@ namespace HVisionMachine.Application.Services
         private readonly IAppLogger _logger;
         private CancellationTokenSource _cancellationTokenSource;
         private Task _runningTask;
+        private bool _ackOn;          // Ack dang bat, tat khi PLC tat trigger
+        private bool _triggerSeenOff; // PLC da tat trigger trong luc cho confirm
 
         public AutoRunService(
             IPlcGateway plc,
@@ -100,9 +105,24 @@ namespace HVisionMachine.Application.Services
                     {
                         try
                         {
+                            _ackOn = true;
+                            _triggerSeenOff = false;
                             await RunOneCycleAsync();
+                            if (string.IsNullOrWhiteSpace(_signals.PlcConfirm))
+                            {
+                                await WriteCompleteAsync();
+                            }
+                            else
+                            {
+                                await ConfirmHandshakeAsync(token);
+                                if (_triggerSeenOff)
+                                {
+                                    // trigger da ve 0 trong luc cho: lan len 1 tiep theo la chu ky moi
+                                    lastTrigger = false;
+                                }
+                            }
                         }
-                        catch (Exception ex)
+                        catch (Exception ex) when (!(ex is OperationCanceledException))
                         {
                             RaiseStep(CycleStep.Error, null, ex.Message);
                             throw;
@@ -110,10 +130,13 @@ namespace HVisionMachine.Application.Services
                     }
                     else if (falling)
                     {
-                        await WriteBitIfSetAsync(_signals.VisionTriggerAck, false);
-                        await WriteBitIfSetAsync(_signals.TriggerComplete, false);
-                        RaiseStep(CycleStep.TriggerOff);
+                        await TriggerOffAsync();
+                        if (string.IsNullOrWhiteSpace(_signals.PlcConfirm))
+                        {
+                            await WriteBitIfSetAsync(_signals.TriggerComplete, false);
+                        }
                     }
+
 
                     if (!string.IsNullOrWhiteSpace(_signals.LoadModel))
                     {
@@ -129,6 +152,7 @@ namespace HVisionMachine.Application.Services
                         else if (loadFalling)
                         {
                             await WriteBitIfSetAsync(_signals.LoadModelComplete, false);
+                            RaiseStep(CycleStep.ModelLoadOff);
                         }
                     }
 
@@ -184,29 +208,102 @@ namespace HVisionMachine.Application.Services
                 _signals.Result,
                 outcome.IsOk ? PlcSignalMap.ResultOk : PlcSignalMap.ResultNg);
             RaiseStep(CycleStep.ResultWritten, outcome.IsOk);
+            _logger.Info(LogSource, "Result " + (outcome.IsOk ? "OK (1)" : "NG (2)") + " written to " + _signals.Result
+                + (string.IsNullOrWhiteSpace(_signals.PlcConfirm) ? string.Empty : "; waiting PLC confirm " + _signals.PlcConfirm));
+        }
 
+        /// <summary>
+        /// Sau khi ghi Result (doc moi 10 ms):
+        /// 1. Cho PLC Confirm ON -> bat Complete. PLC tat trigger luc nao cung duoc (thiet ke PLC tat ngay sau Ack).
+        /// 2. Cho PLC Confirm OFF -> tat Complete.
+        /// Khong gioi han thoi gian: cho toi khi PLC confirm (hoac bam STOP).
+        /// </summary>
+        private async Task ConfirmHandshakeAsync(CancellationToken token)
+        {
+            while (true)
+            {
+                if (await _plc.ReadBitAsync(_signals.PlcConfirm))
+                {
+                    _logger.Info(LogSource, "PLC confirm " + _signals.PlcConfirm + " ON");
+                    RaiseStep(CycleStep.PlcConfirmed);
+                    await WriteCompleteAsync();
+                    break;
+                }
+
+                await CheckTriggerOffAsync();
+                await Task.Delay(ConfirmPollMs, token);
+            }
+
+            while (await _plc.ReadBitAsync(_signals.PlcConfirm))
+            {
+                await CheckTriggerOffAsync();
+                await Task.Delay(ConfirmPollMs, token);
+            }
+
+            await _plc.WriteBitAsync(_signals.TriggerComplete, false);
+            _logger.Info(LogSource, "PLC confirm OFF; " + _signals.TriggerComplete + " OFF");
+            await CheckTriggerOffAsync();
+        }
+
+        /// <summary>Trong luc cho confirm: PLC tat trigger thi tat Ack ngay.</summary>
+        private async Task CheckTriggerOffAsync()
+        {
+            if (_ackOn && !await _plc.ReadBitAsync(_signals.TriggerCapture))
+            {
+                _triggerSeenOff = true;
+                await TriggerOffAsync();
+            }
+        }
+
+        private async Task TriggerOffAsync()
+        {
+            if (!_ackOn)
+            {
+                return;
+            }
+
+            _ackOn = false;
+            await WriteBitIfSetAsync(_signals.VisionTriggerAck, false);
+            RaiseStep(CycleStep.TriggerOff);
+        }
+
+        private async Task WriteCompleteAsync()
+        {
             await _plc.WriteBitAsync(_signals.TriggerComplete, true);
-            RaiseStep(CycleStep.Complete, outcome.IsOk);
-            _logger.Info(LogSource, "Result " + (outcome.IsOk ? "OK (1)" : "NG (2)") + " written to " + _signals.Result);
+            RaiseStep(CycleStep.Complete);
+            _logger.Info(LogSource, "Complete " + _signals.TriggerComplete + " ON");
         }
 
         private async Task RunModelChangeAsync()
         {
-            await WriteBitIfSetAsync(_signals.LoadModelComplete, false);
-
-            short number = await _plc.ReadWordAsync(_signals.ModelNumber);
-            string program = number.ToString(CultureInfo.InvariantCulture);
-            _logger.Info(LogSource, "PLC requested model change: program " + program + " (" + _signals.ModelNumber + ")");
-
-            if (await _visionService.ChangeModelAsync(program))
+            RaiseStep(CycleStep.ModelLoadOn);
+            try
             {
-                await WriteBitIfSetAsync(_signals.LoadModelComplete, true);
-                _logger.Info(LogSource, "Model change complete; " + _signals.LoadModelComplete + " ON");
+                await WriteBitIfSetAsync(_signals.LoadModelComplete, false);
+
+                short number = await _plc.ReadWordAsync(_signals.ModelNumber);
+                string program = number.ToString(CultureInfo.InvariantCulture);
+                RaiseStep(CycleStep.ModelRead, null, program);
+                _logger.Info(LogSource, "PLC requested model change: program " + program + " (" + _signals.ModelNumber + ")");
+
+                if (await _visionService.ChangeModelAsync(program))
+                {
+                    RaiseStep(CycleStep.ModelChanged, true, program);
+                    await WriteBitIfSetAsync(_signals.LoadModelComplete, true);
+                    RaiseStep(CycleStep.ModelComplete, true, program);
+                    _logger.Info(LogSource, "Model change complete; " + _signals.LoadModelComplete + " ON");
+                }
+                else
+                {
+                    // khong bat Complete: PLC se bao timeout doi model
+                    RaiseStep(CycleStep.ModelError, false, "program " + program);
+                    _logger.Error(LogSource, "Model change to program " + program + " failed; " + _signals.LoadModelComplete + " not set");
+                }
             }
-            else
+            catch (Exception ex)
             {
-                // khong bat Complete: PLC se bao timeout doi model
-                _logger.Error(LogSource, "Model change to program " + program + " failed; " + _signals.LoadModelComplete + " not set");
+                RaiseStep(CycleStep.ModelError, false, ex.Message);
+                throw;
             }
         }
 

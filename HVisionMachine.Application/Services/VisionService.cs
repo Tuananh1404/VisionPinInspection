@@ -29,6 +29,8 @@ namespace HVisionMachine.Application.Services
 
         public event Action<InspectionOutcome> InspectionCompleted;
 
+        public event Action<int> ModelChanged;
+
         public ConnectionStatus GetStatus()
         {
             return _sensor.Status;
@@ -171,7 +173,18 @@ namespace HVisionMachine.Application.Services
                 return false;
             }
 
-            return await _sensor.ChangeModelAsync(program);
+            bool changed = await _sensor.ChangeModelAsync(program);
+            int number;
+            if (changed && int.TryParse(program, out number))
+            {
+                var handler = ModelChanged;
+                if (handler != null)
+                {
+                    handler(number);
+                }
+            }
+
+            return changed;
         }
 
         private async Task<bool> EnsureConnectedAsync(string logSource)

@@ -66,6 +66,9 @@ namespace VisionMachine.UI.ViewModels
             // Ket noi camera ngay khi mo app va tu ket noi lai khi mat ket noi; den CAM doi mau theo timer o tren
             _visionService.StartConnectionMonitor();
 
+            // Tuong tu cho PLC: ket noi luc mo app, doc thu PlcAlive moi 2 s, mat lien lac thi tu ket noi lai
+            _machineService.StartPlcMonitor();
+
             // UseGmes = true thi ket noi GMES ngay khi mo app (loi ket noi chi ghi log, khong chan app)
             if (_gmesService.IsEnabled)
             {
@@ -91,7 +94,7 @@ namespace VisionMachine.UI.ViewModels
 
         public string WindowTitle
         {
-            get { return "HKTM - VISION MACHINE  ·  " + ModelName; }
+            get { return "TopRun Tape Inspection"; }
         }
 
         public string ModelText
@@ -157,10 +160,8 @@ namespace VisionMachine.UI.ViewModels
         {
             _statusTimer.Stop();
             _visionService.StopConnectionMonitor();
-            if (_machineService.GetStatus().IsAutoRunning)
-            {
-                _machineService.StopAuto();
-            }
+            // Dung Auto, ghi Alive/Ready = 0 cho PLC roi ngat PLC
+            _machineService.Shutdown();
         }
 
         private async System.Threading.Tasks.Task ConnectGmesAsync()

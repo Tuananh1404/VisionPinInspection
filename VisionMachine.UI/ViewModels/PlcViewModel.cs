@@ -52,7 +52,8 @@ namespace VisionMachine.UI.ViewModels
                 new PlcSignalItem("Load model complete", signals.LoadModelComplete, "PC → PLC", "Model change done"),
                 new PlcSignalItem("BCR receive confirm", signals.BcrReceiveConfirm, "PC → PLC", "Barcode received"),
                 new PlcSignalItem("Log save complete", signals.LogFileSaveComplete, "PC → PLC", "Log file saved"),
-                new PlcSignalItem("Result", signals.Result, "PC → PLC", "1 = OK, 2 = NG (word)")
+                new PlcSignalItem("Result", signals.Result, "PC → PLC", "1 = OK, 2 = NG (word)"),
+                new PlcSignalItem("Current model", signals.CurrentModel, "PC → PLC", "Model running after change (word)")
             };
 
             // doc trang thai that cua PLC thay vi ban sao Status cua trang (PLC co the doi trang thai o trang khac)
@@ -220,6 +221,11 @@ namespace VisionMachine.UI.ViewModels
             get
             {
                 string upper = Address.Trim().ToUpperInvariant();
+                if (upper.Contains("."))
+                {
+                    return true; // bit trong word, vd. D2401.0
+                }
+
                 return upper.Length > 0 && !upper.StartsWith("D") && !upper.StartsWith("W") && !upper.StartsWith("R");
             }
         }

@@ -17,6 +17,9 @@ namespace HVisionMachine.Application.Models
         /// <summary>PC da ghi Result (D3150).</summary>
         ResultWritten,
 
+        /// <summary>PLC da doc Result va bat PlcConfirm (D2401.1): PC se bat Complete.</summary>
+        PlcConfirmed,
+
         /// <summary>PC da bat TriggerComplete (B253): ket thuc phan viec cua PC.</summary>
         Complete,
 
@@ -24,7 +27,25 @@ namespace HVisionMachine.Application.Models
         TriggerOff,
 
         /// <summary>Chu ky bi loi giua chung.</summary>
-        Error
+        Error,
+
+        /// <summary>PLC bat LoadModel (B204): yeu cau doi model.</summary>
+        ModelLoadOn,
+
+        /// <summary>PC da doc so model tu PLC (D3100).</summary>
+        ModelRead,
+
+        /// <summary>Keyence da doi program (lenh PW).</summary>
+        ModelChanged,
+
+        /// <summary>PC da bat LoadModelComplete (B254) bao PLC.</summary>
+        ModelComplete,
+
+        /// <summary>PLC tat LoadModel, PC tat LoadModelComplete.</summary>
+        ModelLoadOff,
+
+        /// <summary>Doi model that bai (khong bat Complete).</summary>
+        ModelError
     }
 
     /// <summary>Thong bao mot buoc cua chu ky Auto, dung cho man hinh theo doi realtime.</summary>
