@@ -27,6 +27,7 @@ namespace VisionMachine.UI.ViewModels
         private readonly IDialogService _dialogs;
         private readonly IGmesService _gmesService;
         private readonly string _logPath;
+        private string _barcode = string.Empty;
 
         private bool _isAutoRunning;
         private string _message = "Ready";
@@ -46,8 +47,10 @@ namespace VisionMachine.UI.ViewModels
             ISettingsService settingsService,
             IAppLogger logger,
             IDialogService dialogs,
-            IGmesService gmesService)
+            IGmesService gmesService,
+            CurrentModelState currentModel)
         {
+            CurrentModel = currentModel;
             _machineService = machineService;
             _visionService = visionService;
             _logger = logger;
@@ -102,6 +105,17 @@ namespace VisionMachine.UI.ViewModels
         public ICommand SetLogFilterCommand { get; }
 
         public string ModelName { get; }
+
+        /// <summary>Model dang chay, cap nhat realtime khi doi model.</summary>
+        public CurrentModelState CurrentModel { get; }
+
+        /// <summary>Barcode san pham. Hien dang nhap tay/may quet; sau nay nhan tu PLC (BcrCode).</summary>
+        public string Barcode
+        {
+            get { return _barcode; }
+            set { SetProperty(ref _barcode, value); }
+        }
+
         public string CameraName { get; }
 
         public string StationTitle

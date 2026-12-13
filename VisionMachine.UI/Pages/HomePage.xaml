@@ -63,6 +63,11 @@
                     <Button Content="Single inspection" Tag="&#xE722;" Style="{StaticResource PanelButton}" Background="{StaticResource BlueButtonBrush}" Foreground="White" Margin="0,0,0,6" Command="{Binding ManualTriggerCommand}"/>
                     <Button Content="{Binding GmesText}" Tag="&#xE968;" Style="{StaticResource PanelButton}" Background="{Binding IsGmesOn, Converter={StaticResource GmesBrush}}" Foreground="White" Command="{Binding ToggleGmesCommand}"/>
 
+                    <!-- Barcode -->
+                    <TextBlock Text="Barcode" Style="{StaticResource GroupHeader}"/>
+                    <TextBox Text="{Binding Barcode, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" FontSize="14" Height="30"
+                             ToolTip="Barcode. Se tu dong dien khi nhan barcode tu PLC."/>
+
                     <!-- Production -->
                     <TextBlock Text="Production" Style="{StaticResource GroupHeader}"/>
                     <Grid>
@@ -79,7 +84,7 @@
                             <RowDefinition/>
                         </Grid.RowDefinitions>
                         <TextBlock Grid.Row="0" Text="MODEL" Style="{StaticResource StatLabel}"/>
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ModelName}" Style="{StaticResource StatValue}"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding CurrentModel.Text}" Style="{StaticResource StatValue}"/>
                         <TextBlock Grid.Row="1" Text="TOTAL" Style="{StaticResource StatLabel}"/>
                         <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding TotalCount}" Style="{StaticResource StatValue}"/>
                         <TextBlock Grid.Row="2" Text="OK" Style="{StaticResource StatLabel}"/>

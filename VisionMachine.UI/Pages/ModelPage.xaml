@@ -6,12 +6,11 @@
         <!-- Thanh cong cu -->
         <Border DockPanel.Dock="Top" Style="{StaticResource PageToolbar}">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="{Binding CurrentModelText}" FontWeight="Bold"
+                <TextBlock DockPanel.Dock="Right" Text="{Binding CurrentModel.Text, StringFormat='Current: {0}'}" FontWeight="Bold"
                            Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Model" Style="{StaticResource ToolbarTitle}"/>
                     <Button Content="Apply model" Tag="&#xE73E;" Style="{StaticResource ToolbarButton}" Background="{StaticResource GreenBrush}" Foreground="White" Command="{Binding ApplyCommand}"/>
-                    <Button Content="Refresh" Tag="&#xE72C;" Style="{StaticResource ToolbarButton}" Command="{Binding RefreshCommand}"/>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -26,14 +25,9 @@
             <!-- Danh sach model -->
             <DockPanel Background="{StaticResource PanelBackground}">
                 <Border DockPanel.Dock="Top" Height="36" Padding="10,0">
-                    <TextBlock Text="Models" Style="{StaticResource PaneHeader}"/>
+                    <TextBlock Text="Select model" Style="{StaticResource PaneHeader}"/>
                 </Border>
-                <UniformGrid DockPanel.Dock="Bottom" Columns="3" Margin="8">
-                    <Button Content="Load" Tag="&#xE8E5;" Style="{StaticResource PanelButton}" Background="{StaticResource BlueButtonBrush}" Foreground="White" Margin="0,0,4,0" Command="{Binding LoadCommand}"/>
-                    <Button Content="Import" Tag="&#xE8B5;" Style="{StaticResource PanelButton}" Margin="2,0" Command="{Binding ImportCommand}"/>
-                    <Button Content="Delete" Tag="&#xE74D;" Style="{StaticResource PanelButton}" Margin="4,0,0,0" Command="{Binding DeleteCommand}"/>
-                </UniformGrid>
-                <ListBox ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}" Margin="8,0,8,0"
+                                <ListBox ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}" Margin="8,0,8,0"
                          Background="Transparent" BorderThickness="0">
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
@@ -70,10 +64,10 @@
             <!-- Chi tiet model -->
             <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="0,8,8,8" MaxWidth="760" HorizontalAlignment="Left" MinWidth="420">
-                    <Expander Header="Model detail" IsExpanded="True" Style="{StaticResource CollapsibleSection}">
+                    <Expander Header="Apply" IsExpanded="True" Style="{StaticResource CollapsibleSection}">
                         <StackPanel>
                             <DockPanel Style="{StaticResource FormRow}">
-                                <TextBlock Text="Name" Width="110" Style="{StaticResource FormLabel}"/>
+                                <TextBlock Text="Selected" Width="110" Style="{StaticResource FormLabel}"/>
                                 <TextBlock Text="{Binding SelectedModel}" Style="{StaticResource FormValue}" FontWeight="Bold"/>
                             </DockPanel>
                             <DockPanel Style="{StaticResource FormRow}">
@@ -81,26 +75,11 @@
                                 <TextBox Text="{Binding ProgramNumber, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource DarkTextBox}"
                                          Width="90" Height="28" FontSize="13" HorizontalAlignment="Left"/>
                             </DockPanel>
-                            <DockPanel Style="{StaticResource FormRow}">
-                                <TextBlock Text="Revision" Width="110" Style="{StaticResource FormLabel}"/>
-                                <TextBlock Text="{Binding Revision}" Style="{StaticResource FormValue}"/>
-                            </DockPanel>
-                            <DockPanel Style="{StaticResource FormRow}">
-                                <TextBlock Text="Camera" Width="110" Style="{StaticResource FormLabel}"/>
-                                <TextBlock Text="{Binding Camera}" Style="{StaticResource FormValue}"/>
-                            </DockPanel>
-                            <DockPanel Style="{StaticResource FormRow}">
-                                <TextBlock Text="Updated" Width="110" Style="{StaticResource FormLabel}"/>
-                                <TextBlock Text="{Binding UpdatedText}" Style="{StaticResource FormValue}"/>
-                            </DockPanel>
-                        </StackPanel>
+                                                                                                            </StackPanel>
                     </Expander>
-                    <Expander Header="Description" IsExpanded="True" Style="{StaticResource CollapsibleSection}">
-                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Foreground="#DFE1E5" FontSize="13"/>
-                    </Expander>
-                    <TextBlock Text="{Binding Message}" FontSize="12" Foreground="#DFE1E5" Margin="4,6,0,0" TextWrapping="Wrap"/>
-                    <TextBlock Text="Model list is sample data. Apply / Load sends the Keyence program number (PW command) to the sensor." FontSize="11" Foreground="#7F858D" Margin="4,6,0,0" TextWrapping="Wrap"/>
-                </StackPanel>
+                                        <TextBlock Text="{Binding Message}" FontSize="12" Foreground="#DFE1E5" Margin="4,6,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Text="Apply sends the Keyence program number (PW command). Model n uses program n by default; change it above if the sensor uses a different number." FontSize="11" Foreground="#7F858D" Margin="4,6,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
             </ScrollViewer>
         </Grid>
     </DockPanel>

@@ -11,6 +11,9 @@ namespace HVisionMachine.Application.Interfaces
         /// <summary>Phat ra sau moi lan kiem tra (Auto hoac tay), ke ca khi loi.</summary>
         event Action<InspectionOutcome> InspectionCompleted;
 
+        /// <summary>Phat ra sau moi lan doi program Keyence thanh cong (tu trang Vision, trang Model hoac PLC).</summary>
+        event Action<int> ModelChanged;
+
         ConnectionStatus GetStatus();
         Task<bool> ConnectAsync();
 

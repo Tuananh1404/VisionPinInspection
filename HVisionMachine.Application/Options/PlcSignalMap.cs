@@ -27,5 +27,8 @@ namespace HVisionMachine.Application.Options
         public string ModelNumber { get; set; }
         public string BcrCode { get; set; }
         public string Result { get; set; }
+
+        /// <summary>Word PC ghi so model (program Keyence) dang chay sau moi lan doi model thanh cong, vd. D2453.</summary>
+        public string CurrentModel { get; set; }
     }
 }

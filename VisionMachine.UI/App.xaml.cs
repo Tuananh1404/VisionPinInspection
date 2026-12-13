@@ -37,14 +37,42 @@ namespace VisionMachine.UI
             mainWindow.Show();
         }
 
+        /// <summary>
+        /// Tat PC/log off khi app dang mo: WPF khong goi Window.Closing, nen bao PLC (Alive/Ready = 0) tai day.
+        /// </summary>
+        protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+        {
+            ShutdownMachine();
+            base.OnSessionEnding(e);
+        }
+
         protected override void OnExit(ExitEventArgs e)
         {
+            ShutdownMachine();
+
             if (_serviceProvider != null)
             {
                 _serviceProvider.Dispose();
             }
 
             base.OnExit(e);
+        }
+
+        private void ShutdownMachine()
+        {
+            if (_serviceProvider == null)
+            {
+                return;
+            }
+
+            try
+            {
+                _serviceProvider.GetRequiredService<MainViewModel>().Shutdown();
+            }
+            catch (Exception)
+            {
+                // Dang thoat app: khong de loi chan viec dong
+            }
         }
 
         private static void PumpAndWait(SplashWindow splash, string message, int progress)
@@ -70,6 +98,7 @@ namespace VisionMachine.UI
             // UI
             services.AddSingleton<IDialogService, DialogService>();
             services.AddSingleton<PageFactory>();
+            services.AddSingleton<CurrentModelState>();
             services.AddSingleton<HomeViewModel>();
             services.AddSingleton<GmesViewModel>();
             services.AddSingleton<CycleViewModel>();

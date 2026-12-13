@@ -36,12 +36,27 @@ namespace VisionMachine.UI.ViewModels
         {
             Steps = new ObservableCollection<CycleStepNode>
             {
-                new CycleStepNode(CycleStep.TriggerOn, "PLC trigger", signals.TriggerCapture, false),
-                new CycleStepNode(CycleStep.AckSent, "Vision ack", signals.VisionTriggerAck, true),
-                new CycleStepNode(CycleStep.Inspected, "Inspection", "Keyence", true),
-                new CycleStepNode(CycleStep.ResultWritten, "Write result", signals.Result, true),
-                new CycleStepNode(CycleStep.Complete, "Complete", signals.TriggerComplete, true),
-                new CycleStepNode(CycleStep.TriggerOff, "Trigger OFF", signals.TriggerCapture + " = 0", true)
+                new CycleStepNode(CycleStep.TriggerOn, "PLC trigger", signals.TriggerCapture, false, StepDirection.PlcToPc),
+                new CycleStepNode(CycleStep.AckSent, "Vision ack", signals.VisionTriggerAck, true, StepDirection.PcToPlc),
+                new CycleStepNode(CycleStep.TriggerOff, "Trigger OFF", signals.TriggerCapture + " = 0", true, StepDirection.PlcToPc),
+                new CycleStepNode(CycleStep.Inspected, "Inspection", "Keyence", true, StepDirection.PcToDevice),
+                new CycleStepNode(CycleStep.ResultWritten, "Write result", signals.Result, true, StepDirection.PcToPlc),
+                new CycleStepNode(CycleStep.PlcConfirmed, "PLC confirm", signals.PlcConfirm, true, StepDirection.PlcToPc),
+                new CycleStepNode(CycleStep.Complete, "Complete", signals.TriggerComplete, true, StepDirection.PcToPlc)
+            };
+            if (string.IsNullOrWhiteSpace(signals.PlcConfirm))
+            {
+                // khong cau hinh PlcConfirm: PC bat Complete ngay sau Result, khong co buoc confirm
+                Steps.Remove(Steps.First(s => s.Step == CycleStep.PlcConfirmed));
+            }
+
+            ModelSteps = new ObservableCollection<CycleStepNode>
+            {
+                new CycleStepNode(CycleStep.ModelLoadOn, "Load model", signals.LoadModel, false, StepDirection.PlcToPc),
+                new CycleStepNode(CycleStep.ModelRead, "Read model no.", signals.ModelNumber, true, StepDirection.PlcToPc),
+                new CycleStepNode(CycleStep.ModelChanged, "Change program", "Keyence PW", true, StepDirection.PcToDevice),
+                new CycleStepNode(CycleStep.ModelComplete, "Load complete", signals.LoadModelComplete, true, StepDirection.PcToPlc),
+                new CycleStepNode(CycleStep.ModelLoadOff, "Load OFF", signals.LoadModel + " = 0", true, StepDirection.PlcToPc)
             };
             History = new ObservableCollection<CycleRecordItem>();
             Bars = new ObservableCollection<TactBarItem>();
@@ -52,6 +67,9 @@ namespace VisionMachine.UI.ViewModels
         }
 
         public ObservableCollection<CycleStepNode> Steps { get; }
+
+        /// <summary>Handshake doi model: PLC LoadModel -> doc D3100 -> PW -> LoadModelComplete.</summary>
+        public ObservableCollection<CycleStepNode> ModelSteps { get; }
         public ObservableCollection<CycleRecordItem> History { get; }
         public ObservableCollection<TactBarItem> Bars { get; }
         public ICommand ClearCommand { get; }
@@ -116,8 +134,64 @@ namespace VisionMachine.UI.ViewModels
             private set { SetProperty(ref _stateText, value); }
         }
 
+        private void OnModelStep(CycleStepEvent e)
+        {
+            if (e.Step == CycleStep.ModelLoadOn)
+            {
+                _modelStart = e.Time;
+                foreach (CycleStepNode n in ModelSteps)
+                {
+                    n.Reset();
+                }
+            }
+
+            double elapsed = _modelStart.HasValue ? (e.Time - _modelStart.Value).TotalMilliseconds : 0;
+
+            if (e.Step == CycleStep.ModelError)
+            {
+                foreach (CycleStepNode n in ModelSteps.Where(s => s.State == "Active"))
+                {
+                    n.Fail();
+                }
+
+                StateText = "Model change failed: " + e.Detail;
+                return;
+            }
+
+            CycleStepNode node = ModelSteps.FirstOrDefault(s => s.Step == e.Step);
+            if (node == null)
+            {
+                return;
+            }
+
+            node.Done(elapsed, null);
+            int next = ModelSteps.IndexOf(node) + 1;
+            if (next < ModelSteps.Count)
+            {
+                ModelSteps[next].Activate();
+            }
+
+            StateText = e.Step == CycleStep.ModelRead
+                ? "Model change: program " + e.Detail
+                : "Model change: " + node.Title;
+        }
+
+        private static bool IsModelStep(CycleStep step)
+        {
+            return step == CycleStep.ModelLoadOn || step == CycleStep.ModelRead || step == CycleStep.ModelChanged
+                || step == CycleStep.ModelComplete || step == CycleStep.ModelLoadOff || step == CycleStep.ModelError;
+        }
+
+        private DateTime? _modelStart;
+
         private void OnStep(CycleStepEvent e)
         {
+            if (IsModelStep(e.Step))
+            {
+                OnModelStep(e);
+                return;
+            }
+
             if (e.Step == CycleStep.TriggerOn)
             {
                 StartCycle(e.Time);
@@ -157,7 +231,8 @@ namespace VisionMachine.UI.ViewModels
 
             if (node != null)
             {
-                node.Done(elapsed, e.Step == CycleStep.Inspected || e.Step == CycleStep.Complete ? e.IsOk : null);
+                // Chi o Inspection mang mau NG; Complete luon xanh vi PC da bao xong (ket qua nam o D2452)
+                node.Done(elapsed, e.Step == CycleStep.Inspected ? e.IsOk : null);
                 int next = Steps.IndexOf(node) + 1;
                 if (next < Steps.Count)
                 {
@@ -272,6 +347,11 @@ namespace VisionMachine.UI.ViewModels
                 node.Reset();
             }
 
+            foreach (CycleStepNode node in ModelSteps)
+            {
+                node.Reset();
+            }
+
             UpdateStatistics();
             TargetLineOffset = -1;
             StateText = "Cleared";
@@ -283,14 +363,23 @@ namespace VisionMachine.UI.ViewModels
         }
     }
 
+    /// <summary>Chieu tin hieu cua mot buoc handshake.</summary>
+    public enum StepDirection
+    {
+        PlcToPc,
+        PcToPlc,
+        PcToDevice
+    }
+
     /// <summary>Mot o trong so do handshake. State: Idle / Active / Done / Ng / Error.</summary>
     public sealed class CycleStepNode : ObservableObject
     {
         private string _state = "Idle";
         private string _elapsedText = string.Empty;
 
-        public CycleStepNode(CycleStep step, string title, string address, bool showArrow)
+        public CycleStepNode(CycleStep step, string title, string address, bool showArrow, StepDirection direction)
         {
+            Direction = direction;
             Step = step;
             Title = title;
             Address = address ?? string.Empty;
@@ -298,6 +387,25 @@ namespace VisionMachine.UI.ViewModels
         }
 
         public CycleStep Step { get; }
+        public StepDirection Direction { get; }
+
+        /// <summary>Nhan chieu tin hieu hien tren o: PLC -> PC, PC -> PLC, PC -> Keyence.</summary>
+        public string DirectionText
+        {
+            get
+            {
+                switch (Direction)
+                {
+                    case StepDirection.PlcToPc:
+                        return "PLC \u2192 PC";
+                    case StepDirection.PcToPlc:
+                        return "PC \u2192 PLC";
+                    default:
+                        return "PC \u2194 Keyence";
+                }
+            }
+        }
+
         public string Title { get; }
         public string Address { get; }
         public bool ShowArrow { get; }

@@ -2,6 +2,59 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="{StaticResource PageBackground}">
+    <UserControl.Resources>
+        <DataTemplate x:Key="StepTemplate">
+                            <StackPanel Orientation="Horizontal" Margin="0,4">
+                                <TextBlock Text="&#xE72A;" FontFamily="{StaticResource IconFont}" FontSize="16" Foreground="#6B7076"
+                                           VerticalAlignment="Center" Margin="8,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ShowArrow}" Value="False">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <Border x:Name="Node" Width="150" Height="88" CornerRadius="3" BorderThickness="2"
+                                        Background="#26282B" BorderBrush="#393B40" Padding="10,6">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock x:Name="Dir" Text="{Binding DirectionText}" FontSize="10" FontWeight="Bold" Foreground="#7FB3FF" Margin="0,0,0,2"/>
+                                        <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="13" Foreground="#F0F2F5"/>
+                                        <TextBlock Text="{Binding Address}" FontFamily="Consolas" FontSize="11" Foreground="#9AA1A9"/>
+                                        <TextBlock Text="{Binding ElapsedText}" FontFamily="Consolas" FontSize="12" Foreground="#F0F2F5" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Direction}" Value="PcToPlc">
+                                    <Setter TargetName="Dir" Property="Foreground" Value="#F2C14E"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Direction}" Value="PcToDevice">
+                                    <Setter TargetName="Dir" Property="Foreground" Value="#52CD7D"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Active">
+                                    <Setter TargetName="Node" Property="BorderBrush" Value="#3D8BFD"/>
+                                    <Setter TargetName="Node" Property="Background" Value="#1F2D40"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Done">
+                                    <Setter TargetName="Node" Property="BorderBrush" Value="#238B58"/>
+                                    <Setter TargetName="Node" Property="Background" Value="#1F3A2A"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Ng">
+                                    <Setter TargetName="Node" Property="BorderBrush" Value="#F05252"/>
+                                    <Setter TargetName="Node" Property="Background" Value="#4A2226"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Error">
+                                    <Setter TargetName="Node" Property="BorderBrush" Value="#DC2626"/>
+                                    <Setter TargetName="Node" Property="Background" Value="#45252A"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    
+        
+    </UserControl.Resources>
     <DockPanel>
         <!-- Thanh cong cu -->
         <Border DockPanel.Dock="Top" Style="{StaticResource PageToolbar}">
@@ -68,57 +121,31 @@
 
             <!-- So do handshake chay realtime -->
             <Expander Grid.Row="1" Header="Handshake map (live)" IsExpanded="True" Style="{StaticResource CollapsibleSection}">
-                <ItemsControl ItemsSource="{Binding Steps}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBlock Text="PLC → PC" FontWeight="Bold" FontSize="11" Foreground="#7FB3FF" Margin="0,0,14,0"/>
+                        <TextBlock Text="PC → PLC" FontWeight="Bold" FontSize="11" Foreground="#F2C14E" Margin="0,0,14,0"/>
+                        <TextBlock Text="PC ↔ Keyence" FontWeight="Bold" FontSize="11" Foreground="#52CD7D"/>
+                    </StackPanel>
+                    <TextBlock Text="Inspection cycle" Style="{StaticResource FormLabel}" Margin="0,0,0,2"/>
+                    <ItemsControl ItemsSource="{Binding Steps}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel Orientation="Horizontal" Margin="0,4">
-                                <TextBlock Text="&#xE72A;" FontFamily="{StaticResource IconFont}" FontSize="16" Foreground="#6B7076"
-                                           VerticalAlignment="Center" Margin="8,0">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding ShowArrow}" Value="False">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                                <Border x:Name="Node" Width="150" Height="74" CornerRadius="3" BorderThickness="2"
-                                        Background="#26282B" BorderBrush="#393B40" Padding="10,6">
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="13" Foreground="#F0F2F5"/>
-                                        <TextBlock Text="{Binding Address}" FontFamily="Consolas" FontSize="11" Foreground="#9AA1A9"/>
-                                        <TextBlock Text="{Binding ElapsedText}" FontFamily="Consolas" FontSize="12" Foreground="#F0F2F5" Margin="0,4,0,0"/>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                            <DataTemplate.Triggers>
-                                <DataTrigger Binding="{Binding State}" Value="Active">
-                                    <Setter TargetName="Node" Property="BorderBrush" Value="#3D8BFD"/>
-                                    <Setter TargetName="Node" Property="Background" Value="#1F2D40"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding State}" Value="Done">
-                                    <Setter TargetName="Node" Property="BorderBrush" Value="#238B58"/>
-                                    <Setter TargetName="Node" Property="Background" Value="#1F3A2A"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding State}" Value="Ng">
-                                    <Setter TargetName="Node" Property="BorderBrush" Value="#E0A030"/>
-                                    <Setter TargetName="Node" Property="Background" Value="#3D3220"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding State}" Value="Error">
-                                    <Setter TargetName="Node" Property="BorderBrush" Value="#DC2626"/>
-                                    <Setter TargetName="Node" Property="Background" Value="#45252A"/>
-                                </DataTrigger>
-                            </DataTemplate.Triggers>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
+                    <ItemsControl.ItemTemplate><StaticResource ResourceKey="StepTemplate"/></ItemsControl.ItemTemplate>
                 </ItemsControl>
+                    <TextBlock Text="Model change" Style="{StaticResource FormLabel}" Margin="0,8,0,2"/>
+                    <ItemsControl ItemsSource="{Binding ModelSteps}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate><StaticResource ResourceKey="StepTemplate"/></ItemsControl.ItemTemplate>
+                </ItemsControl>
+                </StackPanel>
             </Expander>
 
             <!-- Bieu do tact time -->
