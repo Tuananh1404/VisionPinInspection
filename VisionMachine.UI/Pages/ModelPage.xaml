@@ -1,0 +1,107 @@
+<UserControl x:Class="VisionMachine.UI.Pages.ModelPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource PageBackground}">
+    <DockPanel>
+        <!-- Thanh cong cu -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource PageToolbar}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding CurrentModelText}" FontWeight="Bold"
+                           Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Model" Style="{StaticResource ToolbarTitle}"/>
+                    <Button Content="Apply model" Tag="&#xE73E;" Style="{StaticResource ToolbarButton}" Background="{StaticResource GreenBrush}" Foreground="White" Command="{Binding ApplyCommand}"/>
+                    <Button Content="Refresh" Tag="&#xE72C;" Style="{StaticResource ToolbarButton}" Command="{Binding RefreshCommand}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" MinWidth="240"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Danh sach model -->
+            <DockPanel Background="{StaticResource PanelBackground}">
+                <Border DockPanel.Dock="Top" Height="36" Padding="10,0">
+                    <TextBlock Text="Models" Style="{StaticResource PaneHeader}"/>
+                </Border>
+                <UniformGrid DockPanel.Dock="Bottom" Columns="3" Margin="8">
+                    <Button Content="Load" Tag="&#xE8E5;" Style="{StaticResource PanelButton}" Background="{StaticResource BlueButtonBrush}" Foreground="White" Margin="0,0,4,0" Command="{Binding LoadCommand}"/>
+                    <Button Content="Import" Tag="&#xE8B5;" Style="{StaticResource PanelButton}" Margin="2,0" Command="{Binding ImportCommand}"/>
+                    <Button Content="Delete" Tag="&#xE74D;" Style="{StaticResource PanelButton}" Margin="4,0,0,0" Command="{Binding DeleteCommand}"/>
+                </UniformGrid>
+                <ListBox ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}" Margin="8,0,8,0"
+                         Background="Transparent" BorderThickness="0">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Foreground" Value="#DFE1E5"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Bd" Background="#2B2D30" Margin="0,0,0,4" Padding="12,10">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE8F1;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                <ContentPresenter VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#34363A"/>
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#2F65CA"/>
+                                                <Setter Property="Foreground" Value="White"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" ResizeDirection="Columns"/>
+
+            <!-- Chi tiet model -->
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,8,8,8" MaxWidth="760" HorizontalAlignment="Left" MinWidth="420">
+                    <Expander Header="Model detail" IsExpanded="True" Style="{StaticResource CollapsibleSection}">
+                        <StackPanel>
+                            <DockPanel Style="{StaticResource FormRow}">
+                                <TextBlock Text="Name" Width="110" Style="{StaticResource FormLabel}"/>
+                                <TextBlock Text="{Binding SelectedModel}" Style="{StaticResource FormValue}" FontWeight="Bold"/>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource FormRow}">
+                                <TextBlock Text="Keyence program" Width="110" Style="{StaticResource FormLabel}"/>
+                                <TextBox Text="{Binding ProgramNumber, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource DarkTextBox}"
+                                         Width="90" Height="28" FontSize="13" HorizontalAlignment="Left"/>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource FormRow}">
+                                <TextBlock Text="Revision" Width="110" Style="{StaticResource FormLabel}"/>
+                                <TextBlock Text="{Binding Revision}" Style="{StaticResource FormValue}"/>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource FormRow}">
+                                <TextBlock Text="Camera" Width="110" Style="{StaticResource FormLabel}"/>
+                                <TextBlock Text="{Binding Camera}" Style="{StaticResource FormValue}"/>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource FormRow}">
+                                <TextBlock Text="Updated" Width="110" Style="{StaticResource FormLabel}"/>
+                                <TextBlock Text="{Binding UpdatedText}" Style="{StaticResource FormValue}"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </Expander>
+                    <Expander Header="Description" IsExpanded="True" Style="{StaticResource CollapsibleSection}">
+                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Foreground="#DFE1E5" FontSize="13"/>
+                    </Expander>
+                    <TextBlock Text="{Binding Message}" FontSize="12" Foreground="#DFE1E5" Margin="4,6,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Text="Model list is sample data. Apply / Load sends the Keyence program number (PW command) to the sensor." FontSize="11" Foreground="#7F858D" Margin="4,6,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</UserControl>

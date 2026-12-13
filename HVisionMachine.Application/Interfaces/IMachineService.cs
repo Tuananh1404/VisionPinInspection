@@ -1,21 +1,21 @@
-using HVisionMachine.Domain.Models;
+using System;
 using System.Threading.Tasks;
+using HVisionMachine.Application.Models;
 
 namespace HVisionMachine.Application.Interfaces
 {
+    /// <summary>Dieu khien may: ket noi PLC, chay/dung Auto, trang thai chung.</summary>
     public interface IMachineService
     {
+        event Action<MachineStatus> StatusChanged;
+
         MachineStatus GetStatus();
-        void SetAutoMode();
-        void SetManualMode();
-        Task ConnectPlcAsync(PlcConfig config);
+        Task<OperationResult> ConnectPlcAsync();
         void DisconnectPlc();
-        Task<bool> ReadBitAsync(string address);
-        Task WriteBitAsync(string address, bool value);
-        Task<short> ReadWordAsync(string address);
-        Task WriteWordAsync(string address, short value);
 
+        /// <summary>Ket noi PLC, ket noi camera roi chay vong lap Auto.</summary>
+        Task<OperationResult> StartAutoAsync(IProgress<string> progress);
 
-
+        OperationResult StopAuto();
     }
 }

@@ -1,32 +1,61 @@
 using System;
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
+using HVisionMachine.Application.Abstractions;
 using HVisionMachine.Application.Interfaces;
-using HVisionMachine.Domain.Models;
+using HVisionMachine.Application.Models;
+using HVisionMachine.Application.Options;
 
 namespace HVisionMachine.Application.Services
 {
+    /// <summary>
+    /// Vong Auto doc PLC moi 100 ms:
+    /// - TriggerCapture len 1: bat Ack, kiem tra, ghi Result (1 OK / 2 NG), bat Complete.
+    ///   TriggerCapture ve 0: tat Ack va Complete de san sang cho lan sau.
+    /// - LoadModel len 1: doc ModelNumber (word) lam so program Keyence, doi program,
+    ///   thanh cong thi bat LoadModelComplete. LoadModel ve 0: tat LoadModelComplete.
+    /// </summary>
     public class AutoRunService : IAutoRunService
     {
-        private readonly IMachineService _machineService;
+        private const string LogSource = "AUTO";
+        private const int PollIntervalMs = 100;
+        private const int ErrorRetryMs = 500;
+
+        private readonly IPlcGateway _plc;
         private readonly IVisionService _visionService;
+        private readonly PlcSignalMap _signals;
+        private readonly IAppLogger _logger;
         private CancellationTokenSource _cancellationTokenSource;
         private Task _runningTask;
 
-        public AutoRunService(IMachineService machineService, IVisionService visionService)
+        public AutoRunService(
+            IPlcGateway plc,
+            IVisionService visionService,
+            PlcSignalMap signals,
+            IAppLogger logger)
         {
-            _machineService = machineService;
+            _plc = plc;
             _visionService = visionService;
+            _signals = signals;
+            _logger = logger;
         }
+
+        /// <summary>False ngay khi da yeu cau dung, khong cho vong lap ket thuc han (de nut START bat lai ngay).</summary>
+        public event Action<CycleStepEvent> CycleStepChanged;
 
         public bool IsRunning
         {
-            get { return _runningTask != null && !_runningTask.IsCompleted; }
+            get
+            {
+                return _runningTask != null
+                    && !_runningTask.IsCompleted
+                    && _cancellationTokenSource != null
+                    && !_cancellationTokenSource.IsCancellationRequested;
+            }
         }
 
-        public event Action<VisionResult> InspectionCompleted;
-
-        public Task StartAsync(PlcAddressConfig plcAddresses)
+        public Task StartAsync()
         {
             if (IsRunning)
             {
@@ -34,35 +63,82 @@ namespace HVisionMachine.Application.Services
             }
 
             _cancellationTokenSource = new CancellationTokenSource();
-            _runningTask = RunLoopAsync(plcAddresses, _cancellationTokenSource.Token);
+            _runningTask = RunLoopAsync(_cancellationTokenSource.Token);
+            _logger.Info(LogSource, "Auto loop started; waiting for PLC trigger " + _signals.TriggerCapture);
             return Task.CompletedTask;
         }
 
         public void Stop()
         {
-            if (_cancellationTokenSource != null)
+            if (_cancellationTokenSource != null && !_cancellationTokenSource.IsCancellationRequested)
             {
                 _cancellationTokenSource.Cancel();
+                _logger.Info(LogSource, "Auto loop stop requested");
             }
         }
 
-        private async Task RunLoopAsync(PlcAddressConfig plcAddresses, CancellationToken token)
+        private async Task RunLoopAsync(CancellationToken token)
         {
             bool lastTrigger = false;
+            bool lastLoadModel = false;
+            string lastError = null;
+
+            await ResetOutputsAsync();
 
             while (!token.IsCancellationRequested)
             {
                 try
                 {
-                    bool trigger = await _machineService.ReadBitAsync(plcAddresses.TriggerCapture);
+                    bool trigger = await _plc.ReadBitAsync(_signals.TriggerCapture);
+                    bool rising = trigger && !lastTrigger;
+                    bool falling = !trigger && lastTrigger;
 
-                    if (trigger && !lastTrigger)
+                    // cap nhat truoc khi chay chu ky: neu chu ky loi, khong chay lai lien tuc khi bit van con 1
+                    lastTrigger = trigger;
+
+                    if (rising)
                     {
-                        await RunOneCycleAsync(plcAddresses);
+                        try
+                        {
+                            await RunOneCycleAsync();
+                        }
+                        catch (Exception ex)
+                        {
+                            RaiseStep(CycleStep.Error, null, ex.Message);
+                            throw;
+                        }
+                    }
+                    else if (falling)
+                    {
+                        await WriteBitIfSetAsync(_signals.VisionTriggerAck, false);
+                        await WriteBitIfSetAsync(_signals.TriggerComplete, false);
+                        RaiseStep(CycleStep.TriggerOff);
                     }
 
-                    lastTrigger = trigger;
-                    await Task.Delay(100, token);
+                    if (!string.IsNullOrWhiteSpace(_signals.LoadModel))
+                    {
+                        bool loadModel = await _plc.ReadBitAsync(_signals.LoadModel);
+                        bool loadRising = loadModel && !lastLoadModel;
+                        bool loadFalling = !loadModel && lastLoadModel;
+                        lastLoadModel = loadModel;
+
+                        if (loadRising)
+                        {
+                            await RunModelChangeAsync();
+                        }
+                        else if (loadFalling)
+                        {
+                            await WriteBitIfSetAsync(_signals.LoadModelComplete, false);
+                        }
+                    }
+
+                    if (lastError != null)
+                    {
+                        _logger.Info(LogSource, "PLC communication recovered");
+                        lastError = null;
+                    }
+
+                    await Task.Delay(PollIntervalMs, token);
                 }
                 catch (OperationCanceledException)
                 {
@@ -70,34 +146,110 @@ namespace HVisionMachine.Application.Services
                 }
                 catch (Exception ex)
                 {
-                    RaiseInspectionCompleted(VisionResult.Ng("Auto error: " + ex.Message));
-                    await Task.Delay(500, token);
+                    // chi ghi log khi loi doi noi dung, tranh 2 dong log/giay khi PLC mat ket noi
+                    if (ex.Message != lastError)
+                    {
+                        _logger.Error(LogSource, "Auto error: " + ex.Message);
+                        lastError = ex.Message;
+                    }
+
+                    try
+                    {
+                        await Task.Delay(ErrorRetryMs, token);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        break;
+                    }
                 }
             }
+
+            _logger.Info(LogSource, "Auto loop stopped");
         }
 
-        private async Task RunOneCycleAsync(PlcAddressConfig plcAddresses)
+        private async Task RunOneCycleAsync()
         {
-            await _machineService.WriteBitAsync(plcAddresses.VisionBusy, true);
-            await _machineService.WriteBitAsync(plcAddresses.VisionOk, false);
-            await _machineService.WriteBitAsync(plcAddresses.VisionNg, false);
+            RaiseStep(CycleStep.TriggerOn);
+            _logger.Info(LogSource, "PLC trigger " + _signals.TriggerCapture + " ON");
 
-            VisionResult result = await _visionService.InspectOnceAsync();
+            // xoa Complete cu (neu PLC chua tat trigger o lan truoc) roi bao PLC la PC da nhan trigger
+            await WriteBitIfSetAsync(_signals.TriggerComplete, false);
+            await _plc.WriteBitAsync(_signals.VisionTriggerAck, true);
+            RaiseStep(CycleStep.AckSent);
 
-            await _machineService.WriteBitAsync(plcAddresses.VisionOk, result.IsOk);
-            await _machineService.WriteBitAsync(plcAddresses.VisionNg, !result.IsOk);
-            await _machineService.WriteBitAsync(plcAddresses.VisionBusy, false);
+            InspectionOutcome outcome = await _visionService.InspectAsync(InspectionSource.Auto);
+            RaiseStep(CycleStep.Inspected, outcome.IsOk, outcome.Message);
 
-            RaiseInspectionCompleted(result);
+            await _plc.WriteWordAsync(
+                _signals.Result,
+                outcome.IsOk ? PlcSignalMap.ResultOk : PlcSignalMap.ResultNg);
+            RaiseStep(CycleStep.ResultWritten, outcome.IsOk);
+
+            await _plc.WriteBitAsync(_signals.TriggerComplete, true);
+            RaiseStep(CycleStep.Complete, outcome.IsOk);
+            _logger.Info(LogSource, "Result " + (outcome.IsOk ? "OK (1)" : "NG (2)") + " written to " + _signals.Result);
         }
 
-        private void RaiseInspectionCompleted(VisionResult result)
+        private async Task RunModelChangeAsync()
         {
-            var handler = InspectionCompleted;
-            if (handler != null)
+            await WriteBitIfSetAsync(_signals.LoadModelComplete, false);
+
+            short number = await _plc.ReadWordAsync(_signals.ModelNumber);
+            string program = number.ToString(CultureInfo.InvariantCulture);
+            _logger.Info(LogSource, "PLC requested model change: program " + program + " (" + _signals.ModelNumber + ")");
+
+            if (await _visionService.ChangeModelAsync(program))
             {
-                handler(result);
+                await WriteBitIfSetAsync(_signals.LoadModelComplete, true);
+                _logger.Info(LogSource, "Model change complete; " + _signals.LoadModelComplete + " ON");
             }
+            else
+            {
+                // khong bat Complete: PLC se bao timeout doi model
+                _logger.Error(LogSource, "Model change to program " + program + " failed; " + _signals.LoadModelComplete + " not set");
+            }
+        }
+
+        /// <summary>Dua cac bit PC -> PLC ve 0 khi bat dau Auto, tranh PLC doc nham trang thai cu.</summary>
+        private async Task ResetOutputsAsync()
+        {
+            try
+            {
+                await WriteBitIfSetAsync(_signals.VisionTriggerAck, false);
+                await WriteBitIfSetAsync(_signals.TriggerComplete, false);
+                await WriteBitIfSetAsync(_signals.LoadModelComplete, false);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(LogSource, "Could not reset PLC handshake bits: " + ex.Message);
+            }
+        }
+
+        /// <summary>Bao buoc chu ky cho man hinh theo doi; loi o phia nghe khong duoc lam dung vong Auto.</summary>
+        private void RaiseStep(CycleStep step, bool? isOk = null, string detail = null)
+        {
+            var handler = CycleStepChanged;
+            if (handler == null)
+            {
+                return;
+            }
+
+            try
+            {
+                handler(new CycleStepEvent(step, DateTime.Now, isOk, detail));
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(LogSource, "Cycle monitor error: " + ex.Message);
+            }
+        }
+
+        /// <summary>Bo qua dia chi trong (chua cau hinh) thay vi loi.</summary>
+        private Task WriteBitIfSetAsync(string address, bool value)
+        {
+            return string.IsNullOrWhiteSpace(address)
+                ? Task.CompletedTask
+                : _plc.WriteBitAsync(address, value);
         }
     }
 }

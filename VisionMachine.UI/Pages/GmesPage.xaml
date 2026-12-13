@@ -1,0 +1,148 @@
+<UserControl x:Class="VisionMachine.UI.Pages.GmesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource PageBackground}">
+    <DockPanel>
+        <!-- Thanh cong cu -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource PageToolbar}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="●" FontSize="13" VerticalAlignment="Center" Margin="0,0,6,0"
+                               Foreground="{Binding Status, Converter={StaticResource HeaderStatusBrush}}"/>
+                    <TextBlock Text="GMES" Foreground="#DFE1E5" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock Text="{Binding StatusText}" Foreground="{Binding Status, Converter={StaticResource StatusTextBrush}}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock Text="{Binding Endpoint}" FontFamily="Consolas" Foreground="#AAB1B8" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="GMES" Style="{StaticResource ToolbarTitle}"/>
+                    <Button Content="Connect" Tag="&#xE71B;" Style="{StaticResource ToolbarButton}" Background="{StaticResource GreenBrush}" Foreground="White" Command="{Binding ConnectCommand}"/>
+                    <Button Content="Disconnect" Tag="&#xE711;" Style="{StaticResource ToolbarButton}" Command="{Binding DisconnectCommand}"/>
+                    <Button Content="{Binding EnabledText}" Tag="&#xE968;" Style="{StaticResource ToolbarButton}" Foreground="White"
+                            Background="{Binding IsEnabled, Converter={StaticResource GmesBrush}}" Command="{Binding ToggleEnabledCommand}"
+                            ToolTip="Turn GMES on/off (saved as UseGmes)"/>
+                    <Button Content="Clear log" Tag="&#xE894;" Style="{StaticResource ToolbarButton}" Command="{Binding ClearCommand}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Thanh trang thai -->
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource PageStatusBar}">
+            <TextBlock Text="{Binding Message}" FontFamily="Consolas" Foreground="#AAB1B8"/>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" MinWidth="240"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Menu thu gon -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{StaticResource PanelBackground}">
+                <StackPanel Margin="8">
+                    <Expander Header="Connection" IsExpanded="True" Style="{StaticResource CollapsibleSection}">
+                        <StackPanel>
+                            <DockPanel Style="{StaticResource FormRow}">
+                                <TextBlock Text="Protocol" Width="80" Style="{StaticResource FormLabel}"/>
+                                <TextBlock Text="TCP client" Style="{StaticResource FormValue}"/>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource FormRow}">
+                                <TextBlock Text="MES" Width="80" Style="{StaticResource FormLabel}"/>
+                                <TextBlock Text="{Binding Endpoint}" Style="{StaticResource FormValue}" FontFamily="Consolas"/>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource FormRow}">
+                                <TextBlock Text="Use GMES" Width="80" Style="{StaticResource FormLabel}"/>
+                                <TextBlock Text="{Binding EnabledText}" Style="{StaticResource FormValue}"/>
+                            </DockPanel>
+                            <TextBlock Text="Change HostMes / PortMes on the Settings page." Style="{StaticResource FormLabel}" FontSize="11" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander Header="Traffic" IsExpanded="True" Style="{StaticResource CollapsibleSection}">
+                        <StackPanel>
+                            <DockPanel Style="{StaticResource FormRow}">
+                                <TextBlock Text="Sent" Width="80" Style="{StaticResource FormLabel}"/>
+                                <TextBlock Text="{Binding SentCount}" Style="{StaticResource FormValue}" FontFamily="Consolas" Foreground="#7FB3FF"/>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource FormRow}">
+                                <TextBlock Text="Received" Width="80" Style="{StaticResource FormLabel}"/>
+                                <TextBlock Text="{Binding ReceivedCount}" Style="{StaticResource FormValue}" FontFamily="Consolas" Foreground="#52CD7D"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander Header="Message codes" IsExpanded="True" Style="{StaticResource CollapsibleSection}">
+                        <StackPanel>
+                            <ListBox ItemsSource="{Binding Codes}" SelectedItem="{Binding SelectedCode}" Background="Transparent" BorderThickness="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,2">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Code}" FontFamily="Consolas" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Width="48"/>
+                                                <TextBlock Text="{Binding Name}" Foreground="#DFE1E5"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Description}" Foreground="#7F858D" FontSize="11" Margin="48,0,0,0"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Text="Message format (JSON / XML body) will be filled in once the GMES spec is available. Click a code to put it in the send box." 
+                                       Style="{StaticResource FormLabel}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+            </ScrollViewer>
+
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="{StaticResource PageBackground}"/>
+
+            <!-- Nhat ky ban tin + o gui -->
+            <DockPanel Grid.Column="2" Margin="0,8,8,8">
+                <Border DockPanel.Dock="Bottom" Background="{StaticResource CardBackground}" BorderBrush="{StaticResource CardBorder}" BorderThickness="1" Margin="0,8,0,0" Padding="8">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Send" Tag="&#xE724;" Style="{StaticResource PanelButton}" Background="{StaticResource BlueButtonBrush}" Foreground="White"
+                                Width="110" Margin="8,0,0,0" VerticalAlignment="Top" Command="{Binding SendCommand}"/>
+                        <TextBox Text="{Binding SendText, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" Height="64"
+                                 AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
+                    </DockPanel>
+                </Border>
+
+                <Border Background="{StaticResource CardBackground}" BorderBrush="{StaticResource CardBorder}" BorderThickness="1">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Message log" Style="{StaticResource PaneHeader}"/>
+                        <DataGrid ItemsSource="{Binding Messages}" FontSize="12" Background="{StaticResource ViewerBackground}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Time" Binding="{Binding Time}" Width="100" FontFamily="Consolas"/>
+                                <DataGridTemplateColumn Header="Direction" Width="96">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding DirectionText}" FontWeight="Bold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#AAB1B8"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding DirectionText}" Value="PC -&gt; MES">
+                                                                <Setter Property="Foreground" Value="#7FB3FF"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding DirectionText}" Value="MES -&gt; PC">
+                                                                <Setter Property="Foreground" Value="#52CD7D"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding DirectionText}" Value="ERROR">
+                                                                <Setter Property="Foreground" Value="#FF6B6B"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Message" Binding="{Binding Text}" Width="*" FontFamily="Consolas"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>

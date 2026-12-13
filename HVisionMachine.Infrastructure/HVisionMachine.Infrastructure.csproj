@@ -35,68 +35,41 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Cognex.VisionPro">
-      <HintPath>C:\Program Files\Cognex\VisionPro\ReferencedAssemblies\Cognex.VisionPro.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Cognex.VisionPro.Blob">
-      <HintPath>C:\Program Files\Cognex\VisionPro\ReferencedAssemblies\Cognex.VisionPro.Blob.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Cognex.VisionPro.Caliper">
-      <HintPath>C:\Program Files\Cognex\VisionPro\ReferencedAssemblies\Cognex.VisionPro.Caliper.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Cognex.VisionPro.CalibFix">
-      <HintPath>C:\Program Files\Cognex\VisionPro\ReferencedAssemblies\Cognex.VisionPro.CalibFix.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Cognex.VisionPro.Core">
-      <HintPath>C:\Program Files\Cognex\VisionPro\ReferencedAssemblies\Cognex.VisionPro.Core.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Cognex.VisionPro.CorePlus">
-      <HintPath>C:\Program Files\Cognex\VisionPro\ReferencedAssemblies\Cognex.VisionPro.CorePlus.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Cognex.VisionPro.ImageProcessing">
-      <HintPath>C:\Program Files\Cognex\VisionPro\ReferencedAssemblies\Cognex.VisionPro.ImageProcessing.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Cognex.VisionPro.PMAlign">
-      <HintPath>C:\Program Files\Cognex\VisionPro\ReferencedAssemblies\Cognex.VisionPro.PMAlign.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Cognex.VisionPro.ToolGroup">
-      <HintPath>C:\Program Files\Cognex\VisionPro\ReferencedAssemblies\Cognex.VisionPro.ToolGroup.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="MvCameraControl.Net">
-      <HintPath>C:\Program Files (x86)\MVS\Development\DotNet\AnyCpu\net40\MvCameraControl.Net.dll</HintPath>
-      <Private>True</Private>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Net.Http" />
-    <Reference Include="System.Runtime.Serialization" />
-    <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Configuration\JsonAppSettingsService.cs" />
-    <Compile Include="Plc\FakePlcClient.cs" />
-    <Compile Include="Plc\MxComponentPlcClient.cs" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder">
+      <Version>8.0.0</Version>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions">
+      <Version>8.0.2</Version>
+    </PackageReference>
+    <PackageReference Include="System.Text.Json">
+      <Version>8.0.5</Version>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Configuration\StationInfoOptions.cs" />
+    <Compile Include="DependencyInjection.cs" />
+    <Compile Include="Gmes\GmesOptions.cs" />
+    <Compile Include="Gmes\TcpGmesGateway.cs" />
+    <Compile Include="Logging\FileAppLogger.cs" />
+    <Compile Include="Persistence\JsonSettingsStore.cs" />
+    <Compile Include="Plc\MxComponentOptions.cs" />
+    <Compile Include="Plc\MxComponentPlcGateway.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Robot\InnovanRobotClient.cs" />
-    <Compile Include="Vision\CognexVisionProcessor.cs" />
-    <Compile Include="Vision\HikCameraClient.cs" />
-    <Compile Include="Vision\KeyenceVisionClient.cs" />
+    <Compile Include="Robot\InnovanRobotGateway.cs" />
+    <Compile Include="Robot\RobotOptions.cs" />
+    <Compile Include="Vision\KeyenceOptions.cs" />
+    <Compile Include="Vision\KeyenceResponseParser.cs" />
+    <Compile Include="Vision\KeyenceVisionSensor.cs" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\HVisionMachine.Application\HVisionMachine.Application.csproj">
+      <Project>{ada3f29e-0ca7-4035-a0d0-e971ea4b4eb1}</Project>
+      <Name>HVisionMachine.Application</Name>
+    </ProjectReference>
     <ProjectReference Include="..\HVisionMachine.Domain\HVisionMachine.Domain.csproj">
       <Project>{d8fa3ed3-bf08-47c3-91f5-fc7f69f3e771}</Project>
       <Name>HVisionMachine.Domain</Name>
@@ -114,4 +87,4 @@
     </COMReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-</Project>
+</Project>

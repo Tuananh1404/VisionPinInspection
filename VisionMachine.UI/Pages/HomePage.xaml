@@ -1,0 +1,282 @@
+<UserControl x:Class="VisionMachine.UI.Pages.HomePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource PageBackground}"
+             DataContextChanged="OnDataContextChanged">
+    <UserControl.Resources>
+        <!-- Dong thong ke kieu Consolas: MODEL / TOTAL / OK / NG ... -->
+        <Style x:Key="StatLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#AAB1B8"/>
+            <Setter Property="Margin" Value="0,1"/>
+        </Style>
+        <Style x:Key="StatValue" TargetType="TextBlock" BasedOn="{StaticResource StatLabel}">
+            <Setter Property="Foreground" Value="#F0F2F5"/>
+        </Style>
+
+        <!-- Nut loc log ALL / INFO / WARN / ERROR -->
+        <Style x:Key="FilterButton" TargetType="Button" BasedOn="{StaticResource NavButton}">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Margin" Value="1,0"/>
+        </Style>
+
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="270"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ================= PANEL TRAI ================= -->
+        <Border Background="{StaticResource PanelBackground}" BorderBrush="#1E1F22" BorderThickness="0,0,1,0">
+            <DockPanel Margin="10,10,10,10">
+                <!-- Thong bao trang thai o day panel -->
+                <Border DockPanel.Dock="Bottom" Background="#1E1F22" Padding="8,6" Margin="0,10,0,0">
+                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontSize="12" Foreground="#AAB1B8"/>
+                </Border>
+
+                <StackPanel>
+                    <!-- START / STOP / RESET / INIT -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/>
+                            <RowDefinition Height="8"/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <Button Content="START" Tag="&#xE768;" Style="{StaticResource BigActionButton}" Background="{StaticResource GreenBrush}" Command="{Binding StartAutoCommand}"/>
+                        <Button Grid.Column="2" Content="STOP" Tag="&#xE71A;" Style="{StaticResource BigActionButton}" Background="{StaticResource RedBrush}" Command="{Binding StopAutoCommand}"/>
+                        <Button Grid.Row="2" Content="RESET" Tag="&#xE72C;" Style="{StaticResource BigActionButton}" Background="{StaticResource BlueButtonBrush}" Command="{Binding ResetCommand}" ToolTip="Xoa ket qua dang hien thi"/>
+                        <Button Grid.Row="2" Grid.Column="2" Content="INIT" Tag="&#xE7E8;" Style="{StaticResource BigActionButton}" Background="{StaticResource TealButtonBrush}" Command="{Binding InitCommand}" ToolTip="Ket noi PLC va camera"/>
+                    </Grid>
+
+                    <!-- Manual -->
+                    <TextBlock Text="Manual" Style="{StaticResource GroupHeader}"/>
+                    <Button Content="Single inspection" Tag="&#xE722;" Style="{StaticResource PanelButton}" Background="{StaticResource BlueButtonBrush}" Foreground="White" Margin="0,0,0,6" Command="{Binding ManualTriggerCommand}"/>
+                    <Button Content="{Binding GmesText}" Tag="&#xE968;" Style="{StaticResource PanelButton}" Background="{Binding IsGmesOn, Converter={StaticResource GmesBrush}}" Foreground="White" Command="{Binding ToggleGmesCommand}"/>
+
+                    <!-- Production -->
+                    <TextBlock Text="Production" Style="{StaticResource GroupHeader}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="64"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="MODEL" Style="{StaticResource StatLabel}"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ModelName}" Style="{StaticResource StatValue}"/>
+                        <TextBlock Grid.Row="1" Text="TOTAL" Style="{StaticResource StatLabel}"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding TotalCount}" Style="{StaticResource StatValue}"/>
+                        <TextBlock Grid.Row="2" Text="OK" Style="{StaticResource StatLabel}"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding OkCount}" Style="{StaticResource StatValue}" Foreground="#52CD7D"/>
+                        <TextBlock Grid.Row="3" Text="NG" Style="{StaticResource StatLabel}"/>
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding NgCount}" Style="{StaticResource StatValue}" Foreground="#FF6B6B"/>
+                        <TextBlock Grid.Row="4" Text="Yield" Style="{StaticResource StatLabel}"/>
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding YieldText}" Style="{StaticResource StatValue}"/>
+                        <TextBlock Grid.Row="5" Text="LAST" Style="{StaticResource StatLabel}"/>
+                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding LastInspectionTime}" Style="{StaticResource StatValue}"/>
+                    </Grid>
+
+                    <!-- O ket qua lon -->
+                    <Border Height="64" Margin="0,12,0,12" CornerRadius="2"
+                            Background="{Binding LastResultOk, Converter={StaticResource ResultBoxBrush}}">
+                        <TextBlock Text="{Binding ResultText}" FontSize="30" FontWeight="Bold" Foreground="White"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <Button Content="Reset counts" Tag="&#xE72C;" Style="{StaticResource PanelButton}" Margin="0,0,0,6" Command="{Binding ResetCountsCommand}"/>
+                    <Button Content="Change model" Tag="&#xE8F1;" Style="{StaticResource PanelButton}"
+                            Command="{Binding DataContext.ShowModelCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ================= KHU VUC PHAI ================= -->
+        <Grid Grid.Column="1" Margin="6,6,6,6">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" MinHeight="200"/>
+                <RowDefinition Height="6"/>
+                <RowDefinition Height="240" MinHeight="120"/>
+            </Grid.RowDefinitions>
+
+            <!-- Khung anh Station 1 -->
+            <Border Background="{StaticResource CardBackground}">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" Height="38" Margin="10,0,6,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding StationTitle}" Style="{StaticResource PaneHeader}"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="24,0,0,0" VerticalAlignment="Center">
+                            <Button Content="&#xE8A3;" Style="{StaticResource ViewerToolButton}" ToolTip="Zoom in" Click="ZoomIn_Click"/>
+                            <Button Content="&#xE71F;" Style="{StaticResource ViewerToolButton}" ToolTip="Zoom out" Click="ZoomOut_Click"/>
+                            <Button Content="&#xE9A6;" Style="{StaticResource ViewerToolButton}" ToolTip="Fit to window" Click="Fit_Click"/>
+                            <Button Content="1:1" Style="{StaticResource ViewerToolButton}" FontFamily="Segoe UI" FontSize="12" ToolTip="Actual size" Click="ActualSize_Click"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" x:Name="ZoomText" Text="Fit" FontFamily="Consolas" FontSize="12" Foreground="#AAB1B8" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <Grid x:Name="ViewerHost" Background="{StaticResource ViewerBackground}" SizeChanged="ViewerHost_SizeChanged">
+                        <ScrollViewer x:Name="ImageScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                      PreviewMouseWheel="ImageScroll_PreviewMouseWheel">
+                            <Image x:Name="InspectionImageView" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   Source="{Binding InspectionImage, NotifyOnTargetUpdated=True}"
+                                   TargetUpdated="InspectionImageView_TargetUpdated">
+                                <Image.LayoutTransform>
+                                    <ScaleTransform x:Name="ImageScale" ScaleX="1" ScaleY="1"/>
+                                </Image.LayoutTransform>
+                            </Image>
+                        </ScrollViewer>
+
+                        <!-- Chua co anh -->
+                        <TextBlock Text="No image - waiting for inspection" FontSize="12" Foreground="#6B7076"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding InspectionImage}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <!-- Nhan OK/NG tren anh -->
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" Padding="16,6" CornerRadius="2"
+                                IsHitTestVisible="False" Background="{Binding LastResultOk, Converter={StaticResource ResultBoxBrush}}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding LastResultOk}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding ResultText}" FontSize="22" FontWeight="Bold" Foreground="White"/>
+                        </Border>
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" ResizeDirection="Rows"/>
+
+            <!-- Bang ket qua + Log -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="200"/>
+                    <ColumnDefinition Width="6"/>
+                    <ColumnDefinition Width="1.4*" MinWidth="300"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Bang ket qua -->
+                <DataGrid ItemsSource="{Binding ResultRows}" AutoGenerateColumns="False" IsReadOnly="True"
+                          CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column"
+                          SelectionMode="Single" SelectionUnit="FullRow"
+                          Background="{StaticResource ViewerBackground}" RowBackground="#1E1F22" AlternatingRowBackground="#232427"
+                          Foreground="#DFE1E5" BorderBrush="#393B40" BorderThickness="1"
+                          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#2E3034"
+                          ColumnHeaderStyle="{StaticResource DarkHeader}" CellStyle="{StaticResource DarkCell}"
+                          FontSize="12">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Kind" Binding="{Binding Kind}" Width="80"/>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="110"/>
+                        <DataGridTemplateColumn Header="Judge" Width="70">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Judge}" Style="{StaticResource JudgeText}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Detail" Binding="{Binding Detail}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" ResizeDirection="Columns"/>
+
+                <!-- Log -->
+                <Border Grid.Column="2" Background="{StaticResource CardBackground}" BorderBrush="#393B40" BorderThickness="1">
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Top" Height="36" Margin="8,0,6,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Log" Style="{StaticResource PaneHeader}" Margin="0,0,14,0"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="ALL" Style="{StaticResource FilterButton}" Command="{Binding SetLogFilterCommand}" CommandParameter="ALL"
+                                        Background="{Binding LogFilter, Converter={StaticResource NavBrush}, ConverterParameter=ALL}"/>
+                                <Button Content="INFO" Style="{StaticResource FilterButton}" Command="{Binding SetLogFilterCommand}" CommandParameter="INFO"
+                                        Background="{Binding LogFilter, Converter={StaticResource NavBrush}, ConverterParameter=INFO}"/>
+                                <Button Content="WARN" Style="{StaticResource FilterButton}" Command="{Binding SetLogFilterCommand}" CommandParameter="WARN"
+                                        Background="{Binding LogFilter, Converter={StaticResource NavBrush}, ConverterParameter=WARN}"/>
+                                <Button Content="ERROR" Style="{StaticResource FilterButton}" Command="{Binding SetLogFilterCommand}" CommandParameter="ERROR"
+                                        Background="{Binding LogFilter, Converter={StaticResource NavBrush}, ConverterParameter=ERROR}"/>
+                            </StackPanel>
+                            <CheckBox Grid.Column="2" Content="Auto scroll" IsChecked="{Binding AutoScroll}" Foreground="#DFE1E5"
+                                      VerticalAlignment="Center" Margin="14,0,0,0"/>
+                            <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="Log folder" Tag="&#xE838;" Style="{StaticResource PanelButton}" Height="26" Margin="0,0,6,0" Command="{Binding OpenLogFolderCommand}"/>
+                                <Button Content="Clear view" Tag="&#xE894;" Style="{StaticResource PanelButton}" Height="26" Command="{Binding ClearLogCommand}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <ListBox x:Name="LogList" ItemsSource="{Binding LogView}" Background="{StaticResource ViewerBackground}"
+                                 BorderThickness="0" FontFamily="Consolas" FontSize="12"
+                                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="6,1"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Text}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#B8BEC6"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding LevelText}" Value="WARN">
+                                                        <Setter Property="Foreground" Value="#F2C14E"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding LevelText}" Value="ERROR">
+                                                        <Setter Property="Foreground" Value="#FF6B6B"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
