@@ -1,0 +1,30 @@
+<Window x:Class="VisionMachine.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:VisionMachine.UI.Controls"
+        xmlns:pages="clr-namespace:VisionMachine.UI.Pages"
+        xmlns:vm="clr-namespace:VisionMachine.UI.ViewModels"
+        Title="{Binding WindowTitle}"
+        Width="1600"
+        Height="900"
+        MinWidth="1200"
+        MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        Background="{StaticResource PageBackground}">
+    <Window.Resources>
+        <!-- Moi ViewModel trang hien thi bang View tuong ung -->
+        <DataTemplate DataType="{x:Type vm:HomeViewModel}"><pages:HomePage/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PlcViewModel}"><pages:PlcPage/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:VisionViewModel}"><pages:VisionPage/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RobotViewModel}"><pages:RobotPage/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:GmesViewModel}"><pages:GmesPage/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ModelViewModel}"><pages:ModelPage/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><pages:SettingPage/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CycleViewModel}"><pages:CyclePage/></DataTemplate>
+    </Window.Resources>
+    <DockPanel>
+        <controls:MachineHeaderControl DockPanel.Dock="Top"/>
+        <ContentControl Content="{Binding CurrentPage}"/>
+    </DockPanel>
+</Window>

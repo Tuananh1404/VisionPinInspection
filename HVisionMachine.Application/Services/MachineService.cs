@@ -1,77 +1,136 @@
-using HVisionMachine.Application.Interfaces;
-using HVisionMachine.Domain.Enums;
-using HVisionMachine.Domain.Interfaces;
-using HVisionMachine.Domain.Models;
+using System;
 using System.Threading.Tasks;
+using HVisionMachine.Application.Abstractions;
+using HVisionMachine.Application.Interfaces;
+using HVisionMachine.Application.Models;
+using HVisionMachine.Domain.Enums;
 
 namespace HVisionMachine.Application.Services
 {
     public class MachineService : IMachineService
     {
-        private readonly IPlcClient _plcClient;
-        private readonly MachineStatus _status;
+        private const string LogSource = "MACHINE";
 
-        public MachineService(IPlcClient plcClient)
+        private readonly IPlcGateway _plc;
+        private readonly IVisionSensor _visionSensor;
+        private readonly IRobotGateway _robot;
+        private readonly IAutoRunService _autoRunService;
+        private readonly IAppLogger _logger;
+        private MachineMode _mode = MachineMode.Manual;
+        private string _message = "Machine ready";
+
+        public MachineService(
+            IPlcGateway plc,
+            IVisionSensor visionSensor,
+            IRobotGateway robot,
+            IAutoRunService autoRunService,
+            IAppLogger logger)
         {
-            _plcClient = plcClient;
-            _status = new MachineStatus
-            {
-                Mode = MachineMode.Manual,
-                PlcStatus = _plcClient.Status,
-                VisionStatus = ConnectionStatus.Disconnected,
-                RobotStatus = ConnectionStatus.Disconnected,
-                CurrentMessage = "Machine ready",
-            };
+            _plc = plc;
+            _visionSensor = visionSensor;
+            _robot = robot;
+            _autoRunService = autoRunService;
+            _logger = logger;
         }
+
+        public event Action<MachineStatus> StatusChanged;
 
         public MachineStatus GetStatus()
         {
-            return _status;
+            return new MachineStatus(
+                _mode,
+                _plc.Status,
+                _visionSensor.Status,
+                _robot.Status,
+                _autoRunService.IsRunning,
+                _message);
         }
 
-        public void SetAutoMode()
+        public async Task<OperationResult> ConnectPlcAsync()
         {
-            _status.Mode = MachineMode.Auto;
-            _status.CurrentMessage = "Machine switched to Auto mode";
-        }
-
-        public void SetManualMode()
-        {
-            _status.Mode = MachineMode.Manual;
-            _status.CurrentMessage = "Machine switched to Manual mode";
-        }
-
-        public async Task ConnectPlcAsync(PlcConfig config)
-        {
-            bool result = await _plcClient.ConnectAsync(config);
-            _status.PlcStatus = _plcClient.Status;
-            _status.CurrentMessage = result ? "PLC connected successfully" : "PLC connection failed";
+            bool connected = await _plc.ConnectAsync();
+            return Report(connected
+                ? OperationResult.Success("PLC connected successfully")
+                : OperationResult.Failure("PLC connection failed"));
         }
 
         public void DisconnectPlc()
         {
-            _plcClient.Disconnect();
-            _status.PlcStatus = _plcClient.Status;
-            _status.CurrentMessage = "PLC disconnected";
-        }
-        public async Task<bool> ReadBitAsync(string address)
-        {
-            return await _plcClient.ReadBitAsync(address);
+            if (_autoRunService.IsRunning)
+            {
+                StopAuto();
+            }
+
+            _plc.Disconnect();
+            Report(OperationResult.Success("PLC disconnected"));
         }
 
-        public async Task WriteBitAsync(string address, bool value)
+        public async Task<OperationResult> StartAutoAsync(IProgress<string> progress)
         {
-           await _plcClient.WriteBitAsync(address, value);
+            if (_autoRunService.IsRunning)
+            {
+                return Report(OperationResult.Success("Auto running - waiting for PLC trigger"));
+            }
+
+            Notify(progress, "Connecting PLC...");
+            if (!await _plc.ConnectAsync())
+            {
+                return Report(OperationResult.Failure("PLC connection failed"));
+            }
+
+            Notify(progress, "Connecting Keyence camera...");
+            if (!await _visionSensor.ConnectAsync())
+            {
+                return Report(OperationResult.Failure("Keyence camera connection failed"));
+            }
+
+            await _autoRunService.StartAsync();
+            _mode = MachineMode.Auto;
+            return Report(OperationResult.Success("Auto running - waiting for PLC trigger"));
         }
 
-        public async Task<short> ReadWordAsync(string address)
+        public OperationResult StopAuto()
         {
-            return await _plcClient.ReadWordAsync(address);
+            _autoRunService.Stop();
+            _mode = MachineMode.Manual;
+            return Report(OperationResult.Success("Auto stopped"));
         }
 
-        public async Task WriteWordAsync(string address, short value)
+        private void Notify(IProgress<string> progress, string message)
         {
-            await _plcClient.WriteWordAsync(address, value);
+            _message = message;
+            _logger.Info(LogSource, message);
+            if (progress != null)
+            {
+                progress.Report(message);
+            }
+
+            RaiseStatusChanged();
+        }
+
+        private OperationResult Report(OperationResult result)
+        {
+            _message = result.Message;
+            if (result.Succeeded)
+            {
+                _logger.Info(LogSource, result.Message);
+            }
+            else
+            {
+                _logger.Error(LogSource, result.Message);
+            }
+
+            RaiseStatusChanged();
+            return result;
+        }
+
+        private void RaiseStatusChanged()
+        {
+            var handler = StatusChanged;
+            if (handler != null)
+            {
+                handler(GetStatus());
+            }
         }
     }
 }

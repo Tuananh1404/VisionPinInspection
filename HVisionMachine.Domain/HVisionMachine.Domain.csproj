@@ -33,32 +33,14 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Net.Http" />
-    <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Enums\ConnectionStatus.cs" />
     <Compile Include="Enums\MachineMode.cs" />
-    <Compile Include="Interfaces\IRobotClient.cs" />
-    <Compile Include="Interfaces\IVisionClient.cs" />
-    <Compile Include="Interfaces\IVisionProcessor.cs" />
-    <Compile Include="Models\AppSettings.cs" />
-    <Compile Include="Interfaces\IPlcClient.cs" />
-    <Compile Include="Models\MachineStatus.cs" />
-    <Compile Include="Models\PlcAddressConfig.cs" />
-    <Compile Include="Models\PlcConfig.cs" />
-    <Compile Include="Models\RobotConfig.cs" />
-    <Compile Include="Models\RobotAdress.cs" />
-    <Compile Include="Models\SystemConfig.cs" />
-    <Compile Include="Models\VisionConfig.cs" />
-    <Compile Include="Models\VisionResult.cs" />
+    <Compile Include="Inspection\InspectionResult.cs" />
+    <Compile Include="Inspection\Judgement.cs" />
+    <Compile Include="Inspection\ToolResult.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

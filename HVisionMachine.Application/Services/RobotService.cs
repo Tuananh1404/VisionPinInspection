@@ -1,32 +1,32 @@
-﻿using HVisionMachine.Application.Interfaces;
-using HVisionMachine.Domain.Enums;
-using HVisionMachine.Domain.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
+using HVisionMachine.Application.Abstractions;
+using HVisionMachine.Application.Interfaces;
+using HVisionMachine.Domain.Enums;
 
 namespace HVisionMachine.Application.Services
 {
     public class RobotService : IRobotService
     {
-        private readonly IRobotClient  _robotClient;
-        public RobotService(IRobotClient robotClient)
+        private readonly IRobotGateway _robot;
+
+        public RobotService(IRobotGateway robot)
         {
-            this._robotClient = robotClient;
+            _robot = robot;
         }
+
         public ConnectionStatus GetStatus()
         {
-            return _robotClient.Status;
+            return _robot.Status;
         }
-        public async Task<bool> ConnectAsync()
+
+        public Task<bool> ConnectAsync()
         {
-            return await   _robotClient.ConnectAsync();
+            return _robot.ConnectAsync();
         }
+
         public void Disconnect()
         {
-             _robotClient.Disconnect();
+            _robot.Disconnect();
         }
     }
 }

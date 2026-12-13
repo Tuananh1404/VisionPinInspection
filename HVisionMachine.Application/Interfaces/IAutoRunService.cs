@@ -1,14 +1,17 @@
 using System;
 using System.Threading.Tasks;
-using HVisionMachine.Domain.Models;
+using HVisionMachine.Application.Models;
 
 namespace HVisionMachine.Application.Interfaces
 {
+    /// <summary>Vong lap Auto: cho trigger tu PLC, kiem tra, ghi ket qua ve PLC.</summary>
     public interface IAutoRunService
     {
+        /// <summary>Phat ra o moi buoc cua chu ky Auto (tu thread nen).</summary>
+        event Action<CycleStepEvent> CycleStepChanged;
+
         bool IsRunning { get; }
-        event Action<VisionResult> InspectionCompleted;
-        Task StartAsync(PlcAddressConfig plcAddresses);
+        Task StartAsync();
         void Stop();
     }
 }
