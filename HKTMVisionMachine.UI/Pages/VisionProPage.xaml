@@ -1,0 +1,95 @@
+<UserControl x:Class="HKTMVisionMachine.UI.Pages.VisionProPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource PageBackground}"
+             Loaded="Page_Loaded" Unloaded="Page_Unloaded" DataContextChanged="Page_DataContextChanged">
+    <DockPanel>
+        <!-- ===== Thanh cong cu ===== -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource PageToolbar}">
+            <DockPanel>
+                <CheckBox DockPanel.Dock="Right" Content="Edit tools" IsChecked="{Binding IsEditing}" VerticalAlignment="Center" VerticalContentAlignment="Center" FontSize="13"
+                          ToolTip="Show the VisionPro editor to change the tools directly"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Pin check" Style="{StaticResource ToolbarTitle}"/>
+                    <Button Content="Open image" Tag="&#xE8B9;" Style="{StaticResource ToolbarButton}" Command="{Binding OpenImageCommand}" ToolTip="Open an image; the other images in the same folder are listed too"/>
+                    <Button Content="Previous" Tag="&#xE76B;" Style="{StaticResource ToolbarButton}" Command="{Binding PreviousCommand}"/>
+                    <Button Content="Run" Tag="&#xE768;" Style="{StaticResource ToolbarButton}" Background="{StaticResource BlueButtonBrush}" Foreground="White" Command="{Binding RunCommand}"/>
+                    <Button Content="Next" Tag="&#xE76C;" Style="{StaticResource ToolbarButton}" Margin="0,0,24,0" Command="{Binding NextCommand}"/>
+                    <Button Content="New pin job" Tag="&#xE710;" Style="{StaticResource ToolbarButton}" Command="{Binding NewJobCommand}"/>
+                    <Button Content="Open job" Tag="&#xE8E5;" Style="{StaticResource ToolbarButton}" Command="{Binding OpenJobCommand}"/>
+                    <Button Content="Save job" Tag="&#xE74E;" Style="{StaticResource ToolbarButton}" Command="{Binding SaveJobCommand}"/>
+                    <Button Content="Save as" Tag="&#xE792;" Style="{StaticResource ToolbarButton}" Command="{Binding SaveJobAsCommand}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ===== Thanh trang thai ===== -->
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource PageStatusBar}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding JobText}" FontFamily="Consolas" Foreground="#AAB1B8" Margin="16,0,0,0"/>
+                <TextBlock Text="{Binding Message}" FontFamily="Consolas" Foreground="#AAB1B8" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" MinWidth="240"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{StaticResource PanelBackground}">
+                <StackPanel Margin="8">
+                    <Expander Header="Result" IsExpanded="True" Style="{StaticResource CollapsibleSection}">
+                        <StackPanel>
+                            <Border Height="56" CornerRadius="2" Background="{Binding LastResultOk, Converter={StaticResource ResultBoxBrush}}" Margin="0,0,0,8">
+                                <TextBlock Text="{Binding ResultText}" FontSize="28" FontWeight="Bold" Foreground="White"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <DataGrid ItemsSource="{Binding ResultRows}" CellStyle="{StaticResource DarkCell}" MaxHeight="300" FontSize="12">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Check" Binding="{Binding Name}" Width="*"/>
+                                    <DataGridTextColumn Header="Value" Binding="{Binding Detail}" Width="70"/>
+                                    <DataGridTemplateColumn Header="Judge" Width="60">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Judge}" Style="{StaticResource JudgeText}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Text="{Binding ElapsedText, StringFormat=Run time: {0}}" Style="{StaticResource FormLabel}" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander Header="Parameters (pixels)" IsExpanded="True" Style="{StaticResource CollapsibleSection}">
+                        <ItemsControl ItemsSource="{Binding Parameters}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Style="{StaticResource FormRow}">
+                                        <TextBox DockPanel.Dock="Right" Width="100" Text="{Binding Text, UpdateSourceTrigger=LostFocus}" KeyDown="Parameter_KeyDown"/>
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource FormLabel}"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Expander>
+
+                    <Expander Header="Images" IsExpanded="True" Style="{StaticResource CollapsibleSection}">
+                        <ListBox ItemsSource="{Binding Images}" SelectedItem="{Binding SelectedImage}" DisplayMemberPath="Name"
+                                 MaxHeight="260" Background="{StaticResource ViewerBackground}" Foreground="#DFE1E5" BorderBrush="#393B40"/>
+                    </Expander>
+                </StackPanel>
+            </ScrollViewer>
+
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" ResizeDirection="Columns"/>
+
+            <!-- Control WinForms cua VisionPro; code-behind gan vao khi trang hien -->
+            <Grid Grid.Column="2" Margin="0,6,6,6" Background="{StaticResource ViewerBackground}">
+                <WindowsFormsHost x:Name="ResultHost"/>
+                <WindowsFormsHost x:Name="EditorHost" Visibility="Collapsed"/>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</UserControl>

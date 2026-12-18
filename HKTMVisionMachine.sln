@@ -3,21 +3,21 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.37328.6
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "VisionMachine.UI", "VisionMachine.UI", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "HKTMVisionMachine.UI", "HKTMVisionMachine.UI", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VisionMachine.UI", "VisionMachine.UI\VisionMachine.UI.csproj", "{261A6D79-EE81-4B57-BC72-496DEB3CC7F7}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HKTMVisionMachine.UI", "HKTMVisionMachine.UI\HKTMVisionMachine.UI.csproj", "{261A6D79-EE81-4B57-BC72-496DEB3CC7F7}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "VisionMachine.Infrastructure", "VisionMachine.Infrastructure", "{FB78A19C-7188-48AC-88B0-D8912D2DAB85}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "HKTMVisionMachine.Infrastructure", "HKTMVisionMachine.Infrastructure", "{FB78A19C-7188-48AC-88B0-D8912D2DAB85}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "VisionMachine.Application", "VisionMachine.Application", "{2E24C4B1-C5C3-4354-8688-12B0CF9E8034}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "HKTMVisionMachine.Application", "HKTMVisionMachine.Application", "{2E24C4B1-C5C3-4354-8688-12B0CF9E8034}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "VisionMachine.Domain", "VisionMachine.Domain", "{FCB32C4F-68AF-4F18-B79E-62246DE40250}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "HKTMVisionMachine.Domain", "HKTMVisionMachine.Domain", "{FCB32C4F-68AF-4F18-B79E-62246DE40250}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HVisionMachine.Domain", "HVisionMachine.Domain\HVisionMachine.Domain.csproj", "{D8FA3ED3-BF08-47C3-91F5-FC7F69F3E771}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HKTMVisionMachine.Domain", "HKTMVisionMachine.Domain\HKTMVisionMachine.Domain.csproj", "{D8FA3ED3-BF08-47C3-91F5-FC7F69F3E771}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HVisionMachine.Application", "HVisionMachine.Application\HVisionMachine.Application.csproj", "{ADA3F29E-0CA7-4035-A0D0-E971EA4B4EB1}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HKTMVisionMachine.Application", "HKTMVisionMachine.Application\HKTMVisionMachine.Application.csproj", "{ADA3F29E-0CA7-4035-A0D0-E971EA4B4EB1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HVisionMachine.Infrastructure", "HVisionMachine.Infrastructure\HVisionMachine.Infrastructure.csproj", "{58128E7C-4235-4E91-A4D3-029850A7A22E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HKTMVisionMachine.Infrastructure", "HKTMVisionMachine.Infrastructure\HKTMVisionMachine.Infrastructure.csproj", "{58128E7C-4235-4E91-A4D3-029850A7A22E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
